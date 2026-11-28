@@ -157,6 +157,7 @@ for (const [n, r] of res) {
     // lien déjà posé (séance précédente) : seul le type reste à changer
     const srcDeja = deja && evA.src === r.src
     if (deja && !srcDeja) { note(n, 'arrêt', { motif: 'lien présent sur la fiche mais pas dans cet événement : ' + evA.src, oc }); continue }
+    if (!srcDeja && !bap && evA.src === r.src) { note(n, 'déjà présent', { oc, motif: 'même lien déjà dans le champ Source' }); continue }
     if (!srcDeja && evA.src && evA.src.trim() && !r.forcer_src) { note(n, 'arrêt', { motif: 'source déjà remplie : ' + evA.src, oc }); continue }
     if (bap) {
       const pb = evA.pevent_type !== 0 ? 'événement qui n’est pas une naissance'
@@ -199,8 +200,18 @@ for (const [n, r] of res) {
       ok = srcDeja || (t.partage ? compter(h, t.cle) > nAvant : h.includes(t.cle))
       if (bap) { const tx = norm(f?.texte); okBap = new RegExp(`baptisee? le ${norm(t.dateFr)}`).test(tx) && !new RegExp(`(^| )nee? le ${norm(t.dateFr)}`).test(tx) }
     }
+    // lien partagé (archives18…) déjà cité par un autre événement de la fiche : la fiche publique regroupe les sources
+    // identiques et le compte ne monte pas ; on relit alors le champ Source dans l'éditeur
+    let parEditeur = false
+    if (!ok && t.partage) {
+      const o2 = await ouvrirEditeur(t, oc)
+      if (typeof o2 !== 'string') {
+        const evC = (t.kind === 'fam' ? o2.m.family.fevents : o2.m.person.pevents)[o2.i]
+        ok = parEditeur = evC?.src === r.src
+      }
+    }
     const motif = !ok ? 'lien absent de la fiche après enregistrement' : !okBap ? 'type non vérifié sur la fiche après enregistrement (voir « avant » au journal)' : null
-    note(n, motif ? 'arrêt' : srcDeja ? 'converti' : 'posé', { oc, src: r.src, avant: evA, ...(bap ? { bapteme: !motif } : {}), ...(motif ? { motif } : {}) })
+    note(n, motif ? 'arrêt' : srcDeja ? 'converti' : 'posé', { oc, src: r.src, avant: evA, ...(bap ? { bapteme: !motif } : {}), ...(motif ? { motif } : parEditeur ? { motif: 'vérifié dans l’éditeur (source regroupée sur la fiche publique)' } : {}) })
   } catch (err) {
     note(n, 'arrêt', { motif: 'erreur : ' + String(err).slice(0, 200) })
   }
