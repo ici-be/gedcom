@@ -71,7 +71,9 @@ async function lire(u) {
   }
   throw new Error('Geneanet bloque la lecture (Cloudflare) : ' + u)
 }
-const urlFiche = (pn, nn, oc, w = false) => `https://gw.geneanet.org/${ARBRE}${w ? '_w' : ''}?lang=fr&p=${encodeURIComponent(pn)}&n=${encodeURIComponent(nn)}&oc=${oc}`
+// clé GeneWeb : l'apostrophe devient une espace (« T'Sas » → « t sas »)
+const cleGW = (s) => s.replace(/['’]/g, ' ').replace(/\s+/g, ' ').trim()
+const urlFiche = (pn, nn, oc, w = false) => `https://gw.geneanet.org/${ARBRE}${w ? '_w' : ''}?lang=fr&p=${encodeURIComponent(cleGW(pn))}&n=${encodeURIComponent(cleGW(nn))}&oc=${oc}`
 
 // Fiches candidates : celles qui citent la date de l'événement et un proche (parent ou conjoint)
 async function trouverFiches(t) {
