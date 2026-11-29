@@ -25,10 +25,22 @@ const FILTRE_COMMUNE = 'arko_default_61011b4c3eacb'
 const arkPropre = (a) => SITE + a.replace(/\.fiche=.*$/, '').replace('/ark:/', '/ark:')
 const idArk = (a) => /ark:\/?41383\/(?:s[0-9a-f]+\/)?([0-9a-f]+)/.exec(a)?.[1]
 
-async function json(u) {
-  const x = await ctx.request.get(u.startsWith('http') ? u : SITE + u, { headers: { accept: 'application/json' } })
+// page de contrôle (Chrome tout juste lancé, cookies échus) : une page du site ouverte dans le navigateur la franchit
+// (elle renvoie par script vers la même adresse : c'est l'adresse demandée qu'il faut ouvrir)
+async function franchir(u) {
+  const p = await ctx.newPage()
+  await p.goto(u, { waitUntil: 'networkidle', timeout: 90000 }).catch(() => {})
+  await pause(3000)
+  await p.close()
+}
+
+async function json(u, essai = 0) {
+  if (!u.startsWith('http')) u = SITE + u
+  const x = await ctx.request.get(u, { headers: { accept: 'application/json' } })
   if (!x.ok()) throw new Error(`${u} : HTTP ${x.status()}`)
-  return x.json()
+  const t = await x.text()
+  if (t.trimStart().startsWith('<') && essai < 2) { await franchir(u); return json(u, essai + 1) }
+  return JSON.parse(t)
 }
 
 // ouvre une page du site et renvoie la réponse « visionneuse-infos » (liste complète des images) et l'adresse finale
