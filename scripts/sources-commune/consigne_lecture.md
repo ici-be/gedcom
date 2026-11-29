@@ -56,7 +56,7 @@ un registre voisin s'il le faut.
 - Plusieurs événements du lot peuvent se trouver sur la même image : lis-la une fois pour tous.
 
 ## Sortie
-Ajoute une ligne JSON par événement (y compris les non trouvés) à `D/resultats_lot_K.jsonl`, au fur et à mesure :
+Ajoute une ligne JSON par événement (y compris les non trouvés) à `D/resultats_lot_K.jsonl`, au fur et à mesure (écris-la avec `json.dumps`, jamais à la main : une barre oblique inverse égarée rend la ligne illisible) :
 - trouvé : `{"n": 12, "src": "https://agatha.arch.be/data/images/511/DOSSIER/IMAGE", "lu": "Baptême 5/7/1701 : Joannes, fils de Martinus Boogaerts et d'Elisabetha Stakenborgh ; parrain …", "ecart": "…" (facultatif), "douteux": false}`
   (`511` = premier nombre du nom du dossier, ex. `511_0001_126_00007_000` → `511`) ;
   Pour un événement `BIRT` (naissance), ajoute toujours trois champs qui disent ce que l'acte établit :

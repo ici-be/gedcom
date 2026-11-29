@@ -21,7 +21,9 @@ const valider = opts.includes('--valider')
 const liste = opts.find(o => /^\d/.test(o))
 const choisis = liste ? new Set(liste.split(',').map(Number)) : null
 const evs = Object.fromEntries(JSON.parse(readFileSync(`${dossier}/evenements.json`, 'utf8')).map(e => [e.n, e]))
-const lignes = (f) => existsSync(f) ? readFileSync(f, 'utf8').trim().split('\n').filter(Boolean).map(l => JSON.parse(l)) : []
+// une ligne JSON mal formée (ex. « \\E » écrit par un lecteur) est signalée et sautée au lieu d'arrêter toute l'écriture
+const ligneJSON = (f, l, i) => { try { return JSON.parse(l) } catch (e) { console.error(`ligne JSON invalide sautée : ${f}:${i + 1} (${e.message})`); return null } }
+const lignes = (f) => existsSync(f) ? readFileSync(f, 'utf8').trim().split('\n').filter(Boolean).map((l, i) => ligneJSON(f, l, i)).filter(Boolean) : []
 const JOURNAL = `${dossier}/journal.jsonl`
 const J = lignes(JOURNAL)
 const faits = new Set(J.filter(j => j.etat === 'posé' || j.etat === 'déjà présent').map(j => j.n))
