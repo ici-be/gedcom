@@ -35,7 +35,7 @@ un export GEDCOM récent dans `~/Téléchargements`.
    sans repère, ou un registre BMS mêlé, se règle en ajoutant à la main des repères approchés dans `fs_ancres.json`.
 5. **Lecture des images** : par des sous-agents, par lots d'une dizaine d'événements (consigne ci-dessous).
    Les images ne passent jamais par la conversation principale : seuls les résultats écrits reviennent.
-6. **Écriture sur Geneanet** : `node geneanet.mjs D` (essai), puis `node geneanet.mjs D --valider` (ou `--valider N1,N2` pour quelques événements). Quand deux fiches homonymes (père et fils) citent l'événement, ajouter `"oc"` (numéro de la bonne fiche) au résultat. Chaque
+6. **Écriture sur Geneanet** : `node geneanet.mjs D` (essai), puis `node geneanet.mjs D --valider` (ou `--valider N1,N2` pour quelques événements). Quand deux fiches homonymes (père et fils) citent l'événement, ajouter `"oc"` (numéro de la bonne fiche) au résultat, dans un fichier lu en dernier (`resultats_zz_oc.jsonl` : les fichiers sont lus par ordre alphabétique et la dernière ligne l'emporte ; `resultats.jsonl` passe avant les lots). Un prénom d'usage entre guillemets dans le GEDCOM (Jean "Corneille") donne la clé de la fiche (« corneille »). Chaque
    lien est relu sur la fiche publique juste après l'enregistrement ; `journal.jsonl` garde l'avant/après.
    **Naissance → baptême** : si l'arbre donne pour naissance la date d'un acte qui n'est qu'un baptême (résultat
    avec `"acte": "baptême"`, `"date_acte"` égale à la date de l'arbre et `"naissance_dans_acte": null`), l'événement

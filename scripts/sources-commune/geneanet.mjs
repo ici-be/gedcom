@@ -72,6 +72,8 @@ async function lire(u) {
   throw new Error('Geneanet bloque la lecture (Cloudflare) : ' + u)
 }
 // clé GeneWeb : l'apostrophe devient une espace (« T'Sas » → « t sas »)
+// prénom d'usage entre guillemets dans le GEDCOM (Jean "Corneille") : la fiche GeneWeb est rangée sous ce prénom (« corneille »)
+const prenomGW = (s) => (s.match(/"([^"]+)"/)?.[1] ?? s).toLowerCase()
 const cleGW = (s) => s.replace(/['’]/g, ' ').replace(/\s+/g, ' ').trim()
 const urlFiche = (pn, nn, oc, w = false) => `https://gw.geneanet.org/${ARBRE}${w ? '_w' : ''}?lang=fr&p=${encodeURIComponent(cleGW(pn))}&n=${encodeURIComponent(cleGW(nn))}&oc=${oc}`
 
@@ -142,8 +144,8 @@ for (const [n, r] of res) {
   const t = {
     kind: e.kind, dmy: e.dmy ?? dmyPartiel(e.date), type: TYPE[e.kind][tag], cle: cle(r.src), partage: partage(r.src), note: r.note,
     ...(e.kind === 'fam'
-      ? { p: e.mari.prenom.toLowerCase(), nn: e.mari.nom.toLowerCase(), conjoint: `${e.femme.prenom} ${e.femme.nom}`, indices: [e.femme.nom] }
-      : { p: e.qui.prenom.toLowerCase(), nn: e.qui.nom.toLowerCase(), indices: [e.pere?.nom, e.mere?.nom, ...e.conjoints.map(c => c?.nom)].filter(Boolean) }),
+      ? { p: prenomGW(e.mari.prenom), nn: e.mari.nom.toLowerCase(), conjoint: `${e.femme.prenom} ${e.femme.nom}`, indices: [e.femme.nom] }
+      : { p: prenomGW(e.qui.prenom), nn: e.qui.nom.toLowerCase(), indices: [e.pere?.nom, e.mere?.nom, ...e.conjoints.map(c => c?.nom)].filter(Boolean) }),
   }
   t.dateFr = dateFr(t.dmy)
   if (!t.indices.length) t.indices = ['']
