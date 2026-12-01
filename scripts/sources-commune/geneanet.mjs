@@ -78,10 +78,12 @@ const cleGW = (s) => s.replace(/['’]/g, ' ').replace(/\s+/g, ' ').trim()
 const urlFiche = (pn, nn, oc, w = false) => `https://gw.geneanet.org/${ARBRE}${w ? '_w' : ''}?lang=fr&p=${encodeURIComponent(cleGW(pn))}&n=${encodeURIComponent(cleGW(nn))}&oc=${oc}`
 
 // Fiches candidates : celles qui citent la date de l'événement et un proche (parent ou conjoint)
-async function trouverFiches(t) {
+// ocs : numéros imposés (les numéros d'occurrence peuvent avoir des trous : « jean baptiste coeckx » n'existe qu'en oc 13)
+async function trouverFiches(t, ocs = null) {
   const out = []
   let manques = 0
-  for (let oc = 0; oc < 80 && manques < 4; oc++) {
+  for (let k = 0; ocs ? k < ocs.length : k < 80 && manques < 4; k++) {
+    const oc = ocs ? ocs[k] : k
     const f = await lire(urlFiche(t.p, t.nn, oc) + '&type=fiche')
     if (!f) { manques++; continue }
     manques = 0
@@ -151,7 +153,7 @@ for (const [n, r] of res) {
   if (!t.indices.length) t.indices = ['']
   try {
     // "oc" dans le résultat : fiche imposée à la main quand des homonymes (parent et enfant) citent tous deux l'événement
-    const fiches = Number.isInteger(r.oc) ? (await trouverFiches(t)).filter(f => f.oc === r.oc) : await trouverFiches(t)
+    const fiches = await trouverFiches(t, Number.isInteger(r.oc) ? [r.oc] : null)
     if (fiches.length !== 1) { note(n, 'arrêt', { motif: `${fiches.length} fiche(s) conviennent (oc ${fiches.map(f => f.oc).join(", ")})` }); continue }
     const { oc, deja, avant: nAvant } = fiches[0]
     if (deja && !bap) { note(n, 'déjà présent', { oc }); continue }
