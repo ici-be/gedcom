@@ -43,7 +43,7 @@ un export GEDCOM récent dans `~/Téléchargements`.
    Arrêt sans rien enregistrer si la date n'est pas exacte, si la naissance a des témoins, si la fiche a déjà un
    baptême ou une autre naissance, ou si un autre champ du formulaire a bougé ; après enregistrement, la fiche
    publique doit dire « Baptisé(e) le … » et plus « Né(e) le … ». `--sans-bapteme` désactive la conversion.
-7. **Rapport** : `python3 -I rapport.py D` → `rapport_<commune>.md` (registres, écarts, non trouvés ; nom de fichier et
+7. **Rapport** : `python3 -I rapport.py D` → `rapport_<commune>.md` (registres, écarts, actes trouvés dont le lien n’a pas été posé — source déjà remplie, homonymes… — avec ce lien, non trouvés ; nom de fichier et
    paragraphe « À vérifier » à adapter), copie du dossier sur pCloud, note de mémoire.
 
 ## Repères (Turnhout, 20/11/2026)

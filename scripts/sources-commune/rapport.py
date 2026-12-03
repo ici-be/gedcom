@@ -24,11 +24,14 @@ for f in sorted(glob.glob(W + '/resultats*.jsonl')):
         if d.get("src") or not (R.get(d["n"]) or {}).get("src"):
             R[d["n"]] = d  # une ligne sans lien n’écrase pas une ligne avec lien
 J = {}
+MOTIF = {}  # dernier motif d'arrêt de l'écriture, par événement
 BAP = set()  # naissances changées en baptêmes (l'acte n'est qu'un baptême, à la date donnée pour la naissance)
 for l in (open(W + '/journal.jsonl') if os.path.exists(W + '/journal.jsonl') else []):
     d = json.loads(l)
     if J.get(d['n']) != 'posé':
         J[d['n']] = d['etat']
+    if d['etat'] == 'arrêt':
+        MOTIF[d['n']] = d.get('motif', '')
     if d.get('bapteme') and d['etat'] in ('posé', 'converti'):
         BAP.add(d['n'])
 regs = {}
@@ -117,11 +120,17 @@ if douteux:
     for n in douteux:
         d = R[n]
         L.append(f"- **{qui(ev[n])}** ({dite(ev[n])}) : {d.get('motif_doute') or d.get('ecart', '')} — candidat : {d['src']} ({d['lu']})")
+bloques = [n for n in sorted(R, key=cle) if R[n].get('src') and n not in douteux and J.get(n) not in ('posé', 'déjà présent')]
+if bloques:
+    L.append('\n## Actes trouvés, lien non posé sur Geneanet\n')
+    for n in bloques:
+        d = R[n]
+        L.append(f"- **{qui(ev[n])}** ({dite(ev[n])}) : {MOTIF.get(n) or 'pas encore écrit'} — lien : {d['src']} ({d['lu']})")
 L.append('\n## Non trouvés\n')
 for n in sorted(ev, key=cle):
     e = ev[n]
-    if e['dmy'] and J.get(n) not in ('posé', 'déjà présent') and n not in douteux:
-        L.append(f"- **{qui(e)}** ({dite(e)}) : {R.get(n, {}).get('motif') or 'arrêt à l’écriture : voir journal.jsonl'}")
+    if e['dmy'] and J.get(n) not in ('posé', 'déjà présent') and n not in douteux and n not in bloques:
+        L.append(f"- **{qui(e)}** ({dite(e)}) : {R.get(n, {}).get('motif') or 'aucun registre en ligne repéré'}")
 sans = len(ev) - len(datees)
 if sans:
     L.append(f"\nLes {sans} événements sans date complète (naissances « vers », décès « après », sépultures sans date…) n’ont pas été traités.\n")
