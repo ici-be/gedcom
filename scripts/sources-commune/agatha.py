@@ -25,7 +25,10 @@ def curl(*args):
 def registres(dossier, commune):
     jar = f'{dossier}/.agatha_cookies'
     lieux = json.loads(curl('-X', 'POST', BASE + 'ajax.php', '--data-urlencode', 'method=getMunicipalities', '--data-urlencode', f'term={commune}'))
-    lieu = next((x for x in lieux if x['CURRENT_NAME'].lower() == commune.lower()), lieux[0])
+    # « Forest » : la commune bruxelloise s'appelle « Forest / Vorst » ; ne pas prendre la section « Forest (Frasnes-lez-Anvaing) »
+    c = commune.lower()
+    lieu = next((x for x in lieux if x['CURRENT_NAME'].lower() == c), None) or \
+        next((x for x in lieux if c in [m.strip() for m in x['CURRENT_NAME'].lower().split('/')]), lieux[0])
     paroisses = {}
     # la recherche renvoie peu de résultats : « Meise » rend les sections (Imde, Rossem…) mais pas « Meise: Sint-Martinus »
     for terme in (commune, f'{lieu["CURRENT_NAME"]}:'):
