@@ -1956,3 +1956,12 @@ th.lx-col-periodes { white-space: nowrap; }
 .serie-avancement { margin: 0; }
 .serie-barre { width: 100%; height: 10px; accent-color: var(--accent); }
 .serie .rch-auto-actions .rouet { width: 14px; height: 14px; display: inline-block; vertical-align: -2px; }
+
+/* Branches isolées */
+.br-propositions, .br-membres { margin: 0; padding-left: 0; list-style: none; }
+.br-propositions li { margin-bottom: 6px; }
+.br-membres { columns: 2; font-size: 0.9em; }
+.br-etiquette { display: inline-block; padding: 0 6px; border-radius: 4px; font-size: 0.75rem; font-weight: 600; background: var(--panel-2); color: var(--muted); }
+.br-etiquette.br-doublon { background: var(--ok-bg); color: var(--ok); }
+.br-etiquette.br-enfant { background: var(--accent-bg); color: var(--accent); }
+.br-etiquette.br-pont { background: var(--mid-bg); color: var(--mid); }

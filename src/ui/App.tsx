@@ -27,6 +27,7 @@ import { Signatures } from './Signatures'
 import { Serie } from './Serie'
 import { Annotations } from './Annotations'
 import { Doublons } from './Doublons'
+import { Branches } from './Branches'
 import { Anomalies } from './Anomalies'
 import { Archives } from './Archives'
 import { Chronologie } from './Chronologie'
@@ -91,6 +92,7 @@ const ICONES: Record<string, string> = {
   graphe: 'M4 2.5a1.5 1.5 0 1 1 0 3a1.5 1.5 0 1 1 0-3M12 4a1.5 1.5 0 1 1 0 3a1.5 1.5 0 1 1 0-3M7 11a1.5 1.5 0 1 1 0 3a1.5 1.5 0 1 1 0-3M5.4 4.4l5.2 1M4.6 5.4l1.9 5.7M11.2 6.8l-3.4 4.6',
   statistiques: 'M2.5 14V9M6.5 14V5M10.5 14V7M14 14V2',
   doublons: 'M2 2.5h8v8H2zM6 5.5h8v8H6z',
+  branches: 'M3.5 3a1.5 1.5 0 1 1 0 3a1.5 1.5 0 1 1 0-3M3.5 10a1.5 1.5 0 1 1 0 3a1.5 1.5 0 1 1 0-3M12.5 6.5a1.5 1.5 0 1 1 0 3a1.5 1.5 0 1 1 0-3M3.5 6v4M5 11.5h2.5M9.5 11.5l2-2',
   archives: 'M2.5 3h11v3h-11zM3.5 6v7.5h9V6M6.5 9h3',
   parente: 'M8 2.5a1.8 1.8 0 1 1 0 3.6a1.8 1.8 0 1 1 0-3.6M3.5 11a1.8 1.8 0 1 1 0 3.6a1.8 1.8 0 1 1 0-3.6M12.5 11a1.8 1.8 0 1 1 0 3.6a1.8 1.8 0 1 1 0-3.6M8 6.1v2M8 8.1H3.5V11M8 8.1h4.5V11',
   anomalies: 'M8 2l6.5 11.5h-13zM8 6.5v3.2M8 11.6v.4',
@@ -348,6 +350,7 @@ export function App() {
     ? <Impression d={donnees} id={route[1]} />
     : <div class="attente" role="status"><span class="rouet" />{t('Préparation de l’arbre…')}</div>
   else if (page === 'doublons') contenu = <Doublons d={donnees} />
+  else if (page === 'branches') contenu = <Branches d={donnees} />
   else if (page === 'anomalies') contenu = <Anomalies d={donnees} />
   else if (page === 'archives') contenu = <Archives d={donnees} perimetre={perimetre} setPerimetre={setPerimetre} />
   else if (page === 'priorites') contenu = <Priorites d={donnees} />
@@ -397,6 +400,7 @@ export function App() {
               <a href="#/statistiques" class={page === 'statistiques' ? 'actif' : ''}><Icone nom="statistiques" />Statistiques</a>
               <a href="#/annotations" class={['annotations', 'filiation', 'introuvables', 'illettres'].includes(page) ? 'actif' : ''}><Icone nom="annotations" />Annotations</a>
               <a href="#/doublons" class={page === 'doublons' ? 'actif' : ''}><Icone nom="doublons" />Doublons</a>
+              <a href="#/branches" class={page === 'branches' ? 'actif' : ''}><Icone nom="branches" />Branches isolées</a>
               <a href="#/anomalies" class={page === 'anomalies' ? 'actif' : ''}><Icone nom="anomalies" />Anomalies</a>
               <a href="#/signatures" class={page === 'signatures' ? 'actif' : ''}><Icone nom="signatures" />Signatures</a>
               <a href="#/recherches" class={page === 'recherches' || page === 'serie' ? 'actif' : ''}><Icone nom="recherches" />Recherches</a>

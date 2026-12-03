@@ -28,7 +28,7 @@ const premier = (ind: Individu, tags: string[]) => {
   return undefined
 }
 
-interface Fiche {
+export interface Fiche {
   ind: Individu
   naissance?: number
   deces?: number
@@ -53,7 +53,7 @@ const memeParent = (p?: Parent, q?: Parent) =>
 
 const cleLieu = (l?: string) => (l ? cleGeneWeb(decouper(l).commune) : undefined) || undefined
 
-function fiche(arbre: Arbre, ind: Individu): Fiche {
+export function fiche(arbre: Arbre, ind: Individu): Fiche {
   const n = premier(ind, ['BIRT', 'BAPM', 'CHR'])
   const d = premier(ind, ['DEAT', 'BURI', 'CREM'])
   const { pere, mere } = parents(arbre, ind)
@@ -74,7 +74,7 @@ function fiche(arbre: Arbre, ind: Individu): Fiche {
 }
 
 /** Mêmes prénoms, ou les prénoms de l'un au début de ceux de l'autre (« Jean » et « Jean Baptiste ») */
-function prenomsCompatibles(x: string[], y: string[]): boolean {
+export function prenomsCompatibles(x: string[], y: string[]): boolean {
   const [court, long] = x.length <= y.length ? [x, y] : [y, x]
   return court.length > 0 && court.every((p, i) => long[i] === p)
 }
@@ -95,7 +95,7 @@ function apparentes(arbre: Arbre, a: Individu, b: Individu): boolean {
   return false
 }
 
-function comparer(arbre: Arbre, x: Fiche, y: Fiche): Doublon | undefined {
+export function comparer(arbre: Arbre, x: Fiche, y: Fiche): Doublon | undefined {
   const a = x.ind
   const b = y.ind
   if (a.sexe !== '?' && b.sexe !== '?' && a.sexe !== b.sexe) return undefined
