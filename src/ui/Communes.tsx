@@ -15,7 +15,7 @@ import { decouper, situerArbre, type Position } from '../lib/geo'
 import { lectures } from '../lib/lectures'
 import { Barre, ChoixPerimetre, EffacerFiltres, EnTeteTri, type Tri, MentionIntrouvable, Pagination, Pastille, Personne, Sources, normaliser, useImpression, lignesAffichees, AvisImpression } from './commun'
 
-type TriCommunes = 'nom' | 'total' | 'sans-source' | 'part'
+type TriCommunes = 'nom' | 'total' | 'sans-source' | 'avec-source' | 'part'
 const PAR_PAGE = 100
 
 function useCommunes(d: Donnees, perimetre: Perimetre, autres: boolean): Commune[] {
@@ -109,6 +109,7 @@ export function Communes({ d, perimetre, setPerimetre }: { d: Donnees; perimetre
       nom: (a, b) => a.nom.localeCompare(b.nom, 'fr') || a.contexte.localeCompare(b.contexte, 'fr'),
       total: (a, b) => a.actes.length - b.actes.length,
       'sans-source': (a, b) => a.sansSource - b.sansSource,
+      'avec-source': (a, b) => a.sourcees - b.sourcees,
       part: (a, b) => part(a) - part(b),
     }
     return r.sort((a, b) => tri.sens * comparer[tri.cle](a, b) || b.actes.length - a.actes.length || a.lieu.localeCompare(b.lieu, 'fr'))
@@ -116,6 +117,7 @@ export function Communes({ d, perimetre, setPerimetre }: { d: Donnees; perimetre
 
   const total = liste.reduce((n, c) => n + c.actes.length, 0)
   const sansSource = liste.reduce((n, c) => n + c.sansSource, 0)
+  const avecSource = liste.reduce((n, c) => n + c.sourcees, 0)
   const visibles = lignesAffichees(liste, page, PAR_PAGE, impression)
   const axe = useMemo<[number, number]>(() => {
     const annees = toutes.flatMap((c) => c.actes.map((a) => a.evenement.date?.debut?.annee).filter((x): x is number => x !== undefined))
@@ -127,8 +129,8 @@ export function Communes({ d, perimetre, setPerimetre }: { d: Donnees; perimetre
 
   const exporter = () => {
     telecharger('lieux.csv', versCsv([
-      ['Commune', 'Région, pays', 'Lieu complet', 'Faits', 'Sans source', 'Introuvables', 'Sourcés'],
-      ...liste.map((c) => [c.nom, c.contexte, c.lieu, c.actes.length, c.sansSource, c.introuvables, pourcent(c.sourcees, c.actes.length)]),
+      ['Commune', 'Région, pays', 'Lieu complet', 'Faits', 'Sans source', 'Introuvables', 'Avec source', 'Sourcés'],
+      ...liste.map((c) => [c.nom, c.contexte, c.lieu, c.actes.length, c.sansSource, c.introuvables, c.sourcees, pourcent(c.sourcees, c.actes.length)]),
     ]))
   }
 
@@ -154,7 +156,7 @@ export function Communes({ d, perimetre, setPerimetre }: { d: Donnees; perimetre
       </div>
 
       <div class="barre-resultats">
-        <span><strong>{nombre(liste.length)}</strong> lieux · {nombre(total)} faits · <strong>{nombre(sansSource)}</strong> sans source</span>
+        <span><strong>{nombre(liste.length)}</strong> lieux · {nombre(total)} faits · <strong>{nombre(sansSource)}</strong> sans source · {nombre(avecSource)} avec source</span>
         <button type="button" class="bouton discret" onClick={exporter} disabled={!liste.length}>Exporter en CSV</button>
       </div>
 
@@ -166,7 +168,8 @@ export function Communes({ d, perimetre, setPerimetre }: { d: Donnees; perimetre
               <EnTeteTri cle="nom" texte="Commune" tri={tri} trier={setTri} />
               <EnTeteTri cle="total" texte="Faits" tri={tri} trier={setTri} sensInitial={-1} classe="nombre" />
               <EnTeteTri cle="sans-source" texte="Sans source" tri={tri} trier={setTri} sensInitial={-1} classe="nombre" />
-               <th class="lx-col-periodes" title="Années des faits, sur le même axe pour tous les lieux ; orange : sans source">Périodes <span class="lx-axe">{axe[0]}–{axe[1]}</span></th>
+              <EnTeteTri cle="avec-source" texte="Avec source" tri={tri} trier={setTri} sensInitial={-1} classe="nombre" />
+              <th class="lx-col-periodes" title="Années des faits, sur le même axe pour tous les lieux ; orange : sans source">Périodes <span class="lx-axe">{axe[0]}–{axe[1]}</span></th>
               <EnTeteTri cle="part" texte="Sourcés" tri={tri} trier={setTri} />
               <th class="lx-actions"><span class="sr-seulement">Carte</span></th>
             </tr>
@@ -183,6 +186,7 @@ export function Communes({ d, perimetre, setPerimetre }: { d: Donnees; perimetre
                   {c.sansSource ? <span class={'lx-puce' + (c.sansSource >= 10 ? ' forte' : '')}>{nombre(c.sansSource)}</span> : <span class="vide">0</span>}
                   {c.introuvables > 0 && <span class="contexte" title="Sources notées introuvables : plus à chercher">+ {nombre(c.introuvables)} introuvable{c.introuvables > 1 ? 's' : ''}</span>}
                 </td>
+                <td class="nombre lx-avec">{c.sourcees ? nombre(c.sourcees) : <span class="vide">0</span>}</td>
                 <td class="lx-col-periodes"><Periodes c={c} axe={axe} /></td>
                 <td class="lx-col-reparti"><Repartition c={c} /></td>
                 <td class="lx-actions">
