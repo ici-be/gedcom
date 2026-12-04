@@ -1965,3 +1965,5 @@ th.lx-col-periodes { white-space: nowrap; }
 .br-etiquette.br-doublon { background: var(--ok-bg); color: var(--ok); }
 .br-etiquette.br-enfant { background: var(--accent-bg); color: var(--accent); }
 .br-etiquette.br-pont { background: var(--mid-bg); color: var(--mid); }
+a.ac-detail.lien { color: inherit; text-decoration: none; border-radius: 4px; }
+a.ac-detail.lien:hover, a.ac-detail.lien:focus-visible { color: var(--fg); text-decoration: underline; text-underline-offset: 2px; }

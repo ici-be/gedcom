@@ -16,7 +16,7 @@ import { LiensMetiers } from './Metiers'
 import { Annees, CelluleFait, ChoixPerimetre, DateLieu, EffacerFiltres, EnTeteTri, MentionIntrouvable, Pagination, Pastille, Personne, Photo, Sources, normaliser, useImpression, lignesAffichees, AvisImpression } from './commun'
 
 type QuelFait = 'tous' | 'naissance' | 'mariage' | 'deces'
-type QuelEtat = 'tout' | 'a-faire' | 'sans-source' | 'manquant' | 'introuvable' | 'complet'
+export type QuelEtat = 'tout' | 'a-faire' | 'non-source' | 'sans-source' | 'manquant' | 'introuvable' | 'complet'
 type Tri = 'sosa' | 'nom' | 'naissance' | 'deces' | 'score'
 /** à chercher : il manque un parent sans mention « Filiation: » · clos : un parent inconnu ou introuvable */
 export type QuelsParents = 'tous' | 'a-chercher' | 'clos'
@@ -43,8 +43,8 @@ const PAR_PAGE = 100
  * Prépare le tableau pour un lien venu d'une autre page : rien d'autre que les filtres donnés,
  * enregistrés avant d'y aller (le tableau les relit en s'ouvrant)
  */
-export function preparerPersonnes(m: { genMax?: number; parents?: QuelsParents }) {
-  ecrire('filtres', { ...FILTRES, ...SANS_FILTRE, genMax: m.genMax ? String(m.genMax) : '', parents: m.parents ?? 'tous', tri: 'sosa', sens: 1 })
+export function preparerPersonnes(m: { genMax?: number; parents?: QuelsParents; etat?: QuelEtat }) {
+  ecrire('filtres', { ...FILTRES, ...SANS_FILTRE, genMax: m.genMax ? String(m.genMax) : '', parents: m.parents ?? 'tous', etat: m.etat ?? 'tout', tri: 'sosa', sens: 1 })
 }
 
 /** Le tableau tel qu'il s'ouvre par défaut : les personnes à compléter, par numéro Sosa */
@@ -89,6 +89,8 @@ function correspond(etats: Etat[], voulu: QuelEtat): boolean {
     case 'tout': return utiles.length > 0
     // une source introuvable n'est plus à chercher
     case 'a-faire': return utiles.some(aChercher)
+    // tout ce que la jauge de l'accueil compte comme non sourcé, introuvables compris
+    case 'non-source': return utiles.some((e) => e !== 'source')
     case 'sans-source': return utiles.includes('sans-source')
     case 'manquant': return utiles.includes('manquant')
     case 'introuvable': return utiles.includes('introuvable')
@@ -127,7 +129,7 @@ export function Individus({ d, perimetre, setPerimetre }: { d: Donnees; perimetr
     f.recherche.trim() && `nom « ${f.recherche.trim()} »`,
     f.lieu.trim() && `lieu « ${f.lieu.trim()} »`,
     f.fait !== 'tous' && `fait : ${f.fait === 'deces' ? 'décès' : f.fait}`,
-    f.etat !== 'tout' && `état : ${{ 'a-faire': 'à compléter', 'sans-source': 'sans source', manquant: 'manquant', introuvable: 'source introuvable', complet: 'tout sourcé' }[f.etat]}`,
+    f.etat !== 'tout' && `état : ${{ 'a-faire': 'à compléter', 'non-source': 'non sourcé', 'sans-source': 'sans source', manquant: 'manquant', introuvable: 'source introuvable', complet: 'tout sourcé' }[f.etat]}`,
     avecAncetres && (f.genMin || f.genMax) && `générations ${f.genMin || '…'} à ${f.genMax || '…'}`,
     avecAncetres && f.branche && `branche ${f.branche}`,
     f.parents !== 'tous' && (f.parents === 'a-chercher' ? 'parents à chercher' : 'parents inconnus ou introuvables'),
@@ -226,6 +228,7 @@ export function Individus({ d, perimetre, setPerimetre }: { d: Donnees; perimetr
           <span>État</span>
           <select value={f.etat} onChange={(e) => changer({ etat: e.currentTarget.value as QuelEtat })}>
             <option value="a-faire">À compléter</option>
+            <option value="non-source">Non sourcé (introuvables compris)</option>
             <option value="sans-source">Sans source</option>
             <option value="manquant">Manquant</option>
             <option value="introuvable">Source introuvable</option>

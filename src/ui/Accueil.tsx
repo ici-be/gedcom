@@ -11,7 +11,7 @@ import '@fontsource/fraunces/latin-400.css'
 import { Annees, Personne, Photo } from './commun'
 import { ChoixModeles } from './arbres/Vignettes'
 import { CarteAccueil } from './CarteAccueil'
-import { preparerAFaire } from './Individus'
+import { preparerAFaire, preparerPersonnes } from './Individus'
 import { t } from '../lib/i18n'
 
 export function Depot({ ouvrir, compact }: { ouvrir: (f: File) => void; compact?: boolean }) {
@@ -97,7 +97,7 @@ export function Bienvenue({ ouvrir, erreur, impression }: { ouvrir: (f: File) =>
 }
 
 /** Une jauge circulaire : la part de faits sourcés */
-interface Niveau { n: number; total: number; libelle: string }
+interface Niveau { n: number; total: number; libelle: string; /** au clic : la liste des faits non sourcés */ lien?: string; aller?: () => void }
 
 /** Un anneau par niveau (le premier à l'extérieur) ; le pourcentage au centre est celui du niveau `centre` (le premier par défaut) */
 function Jauge({ titre, niveaux, centre = 0 }: { titre: string; niveaux: Niveau[]; centre?: number }) {
@@ -120,13 +120,16 @@ function Jauge({ titre, niveaux, centre = 0 }: { titre: string; niveaux: Niveau[
         return m ? <>{m[1]}<small>%</small></> : pourcent(premier.n, premier.total)
       })()}</span>
       <strong>{titre}</strong>
-      {niveaux.map((v, i) => (
-        <span key={v.libelle} class="ac-detail">
+      {niveaux.map((v, i) => {
+        const contenu = <>
           {niveaux.length > 1 && <i class={'ac-puce a' + i} />}
           {niveaux.length > 1 ? <>{v.libelle} : <b>{pourcent(v.n, v.total)}</b></> : null}
           {niveaux.length > 1 ? ` · ${nombre(v.n)}/${nombre(v.total)}` : `${nombre(v.n)} faits sur ${nombre(v.total)}`}
-        </span>
-      ))}
+        </>
+        return v.lien
+          ? <a key={v.libelle} class="ac-detail lien" href={v.lien} onClick={v.aller} title={`Voir les ${nombre(v.total - v.n)} faits non sourcés`}>{contenu}</a>
+          : <span key={v.libelle} class="ac-detail">{contenu}</span>
+      })}
     </div>
   )
 }
@@ -260,10 +263,10 @@ export function TableauDeBord({ d, bilan, precedent, fichier, setAdresse, setPer
         </div>
         <div class="ac-jauges">
           <Jauge titre="Ancêtres sourcés" niveaux={[
-            { n: bilan.faitsAncetres.sources, total: bilan.faitsAncetres.attendus, libelle: 'tous' },
-            { n: dixGen.sources, total: dixGen.attendus, libelle: `${GENERATIONS_EVENTAIL} gén.` },
+            { n: bilan.faitsAncetres.sources, total: bilan.faitsAncetres.attendus, libelle: 'tous', lien: '#/personnes', aller: () => { preparerPersonnes({ etat: 'non-source' }); setPerimetre('ancetres') } },
+            { n: dixGen.sources, total: dixGen.attendus, libelle: `${GENERATIONS_EVENTAIL} gén.`, lien: '#/personnes', aller: () => { preparerPersonnes({ etat: 'non-source', genMax: GENERATIONS_EVENTAIL }); setPerimetre('ancetres') } },
           ]} centre={1} />
-          <Jauge titre="Tout l’arbre" niveaux={[{ n: bilan.faits.sources, total: bilan.faits.attendus, libelle: 'tout' }]} />
+          <Jauge titre="Tout l’arbre" niveaux={[{ n: bilan.faits.sources, total: bilan.faits.attendus, libelle: 'tout', lien: '#/personnes', aller: () => { preparerPersonnes({ etat: 'non-source' }); setPerimetre('tous') } }]} />
         </div>
       </header>
 
