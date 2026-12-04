@@ -99,9 +99,9 @@ export function Bienvenue({ ouvrir, erreur, impression }: { ouvrir: (f: File) =>
 /** Une jauge circulaire : la part de faits sourcés */
 interface Niveau { n: number; total: number; libelle: string }
 
-/** Un anneau par niveau (le premier à l'extérieur) ; le pourcentage au centre est celui du premier */
-function Jauge({ titre, niveaux }: { titre: string; niveaux: Niveau[] }) {
-  const [premier] = niveaux
+/** Un anneau par niveau (le premier à l'extérieur) ; le pourcentage au centre est celui du niveau `centre` (le premier par défaut) */
+function Jauge({ titre, niveaux, centre = 0 }: { titre: string; niveaux: Niveau[]; centre?: number }) {
+  const premier = niveaux[centre] ?? niveaux[0]
   return (
     <div class="ac-jauge">
       <svg viewBox="0 0 108 108" role="img" aria-label={`${titre} : ${niveaux.map((v) => `${v.libelle} ${pourcent(v.n, v.total)}`).join(', ')}`}>
@@ -262,7 +262,7 @@ export function TableauDeBord({ d, bilan, precedent, fichier, setAdresse, setPer
           <Jauge titre="Ancêtres sourcés" niveaux={[
             { n: bilan.faitsAncetres.sources, total: bilan.faitsAncetres.attendus, libelle: 'tous' },
             { n: dixGen.sources, total: dixGen.attendus, libelle: `${GENERATIONS_EVENTAIL} gén.` },
-          ]} />
+          ]} centre={1} />
           <Jauge titre="Tout l’arbre" niveaux={[{ n: bilan.faits.sources, total: bilan.faits.attendus, libelle: 'tout' }]} />
         </div>
       </header>
