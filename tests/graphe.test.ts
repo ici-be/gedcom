@@ -101,7 +101,8 @@ describe('graphe', () => {
   test('plusieurs métiers, isolés masqués', () => {
     const c: Critere = { ...base, mode: 'metiers', metiers: [m.cleDe('chantre')!, m.cleDe('musicien')!] }
     const g = construireGraphe(a, m, c, true)
-    expect(g.noeuds.map((n) => [n.id, n.metier]).sort()).toEqual([['@I5@', 1], ['@I7@', 0]])
+    // chantre et musicien sont désormais un seul métier (Musicien) : l'indice de couleur est le même
+    expect(g.noeuds.map((n) => [n.id, n.metier]).sort()).toEqual([['@I5@', 0], ['@I7@', 0]])
     expect(g.isoles).toBe(1)
     expect(g.aretes.map((x) => x.type)).toEqual(['cotemoin'])
   })

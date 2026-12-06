@@ -1,6 +1,7 @@
 // Les métiers : libellés des OCCU découpés, variantes d'écriture et féminins regroupés.
 
 import type { Arbre, Evenement } from './gedcom/arbre'
+import { regroupementDe } from './metiers-regroupements'
 
 export interface Mention {
   /** Le libellé tel qu'écrit dans le fichier */
@@ -17,6 +18,8 @@ export interface Metier {
   principal: string
   /** « cultivatrice », quand la forme féminine existe dans le fichier */
   feminin?: string
+  /** Vrai quand plusieurs intitulés sont réunis sous ce titre (« Cheminot ») : les formes sont alors les variantes */
+  groupe?: boolean
   /** Formes rencontrées et nombre de personnes pour chacune */
   variantes: { libelle: string; personnes: number }[]
   /** Personne → ses mentions de ce métier */
@@ -125,12 +128,18 @@ export function indexerMetiers(arbre: Arbre): IndexMetiers {
     return r
   }
 
-  // 4. Regroupement
+  // 4. Regroupement : d'abord les professions réunies sous un même titre, sinon féminin → masculin
+  const titresGroupes = new Map<string, string>() // clé de groupe → titre
+  const cleDeForme = (libelle: string, forme: string) => {
+    const g = regroupementDe(libelle)
+    if (g) { titresGroupes.set(g.cle, g.titre); return g.cle }
+    return racine(forme)
+  }
   const metiers = new Map<string, Metier>()
   const parForme = new Map<string, Map<string, Set<string>>>() // métier → forme → personnes
   for (const m of mentions) {
     const forme = sansAccents(m.libelle)
-    const cle = racine(forme)
+    const cle = cleDeForme(m.libelle, forme)
     let met = metiers.get(cle)
     if (!met) {
       met = { cle, titre: '', principal: '', variantes: [], personnes: new Map() }
@@ -146,6 +155,13 @@ export function indexerMetiers(arbre: Arbre): IndexMetiers {
   for (const met of metiers.values()) {
     const formes = [...parForme.get(met.cle)!.entries()].sort((a, b) => b[1].size - a[1].size)
     met.variantes = formes.map(([f, p]) => ({ libelle: graphie(f), personnes: p.size }))
+    if (titresGroupes.has(met.cle)) {
+      // regroupement : le titre commun, les intitulés d'origine en variantes
+      met.groupe = true
+      met.principal = titresGroupes.get(met.cle)!
+      met.titre = met.principal
+      continue
+    }
     // titre : la forme principale (masculine si elle existe), puis la forme féminine la plus courante
     const principale = graphie(met.cle)
     const autre = formes.find(([f]) => f !== met.cle && vers.get(f) === met.cle)
@@ -158,7 +174,8 @@ export function indexerMetiers(arbre: Arbre): IndexMetiers {
     metiers,
     cleDe: (libelle) => {
       const k = sansAccents(libelle)
-      return graphies.has(k) ? racine(k) : undefined
+      if (!graphies.has(k)) return undefined
+      return cleDeForme(libelle, k)
     },
   }
 }

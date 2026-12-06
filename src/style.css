@@ -1646,6 +1646,13 @@ a.ch-relation:hover { background: var(--accent-bg); color: var(--accent); }
 .mt-feminin { color: var(--muted); font-style: italic; font-weight: 400; }
 .mt-feminin.bloc { display: block; font-size: 0.85rem; margin-top: 1px; }
 .mt-feminin.titre { display: block; margin-top: 4px; font: italic 400 1.2rem var(--serif); letter-spacing: 0; }
+.mt-revoir { margin-top: 32px; }
+.mt-revoir h2 { font: 600 1.15rem var(--serif); margin: 0 0 4px; }
+.mt-revoir h2 .vide { font: 400 0.9rem var(--body); margin-left: 6px; }
+.mt-revoir .aide { margin: 0 0 10px; }
+.mt-categorie { display: block; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+.mt-revoir td .contexte { display: block; margin-top: 2px; }
+.mt-proposition { font-weight: 600; color: var(--accent); }
 
 /* ---------- tableau des lieux ---------- */
 .lx-tableau { border-collapse: separate; border-spacing: 0; }

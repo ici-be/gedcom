@@ -4,7 +4,9 @@ import { Fragment } from 'preact'
 import { useMemo, useState } from 'preact/hooks'
 import { membres, type Donnees, type Perimetre } from '../lib/donnees'
 import type { Metier, Mention } from '../lib/metiers'
-import { decouperMetiers } from '../lib/metiers'
+import type { Correction } from '../lib/metiers-corrections'
+import { decouperMetiers, sansAccents } from '../lib/metiers'
+import { corriger } from '../lib/metiers-corrections'
 import { decouperLieu } from '../lib/communes'
 import { annee } from '../lib/gedcom/dates'
 import { nombre } from '../lib/format'
@@ -93,6 +95,13 @@ function Effectif({ r, max }: { r: Resume; max: number }) {
   )
 }
 
+/** « cultivateur 409 · cultivatrice 228 · … » : les premières formes, puis le reste en nombre */
+function formesResumees(variantes: { libelle: string; personnes: number }[]): string {
+  const vues = variantes.slice(0, 5).map((v) => `${v.libelle} ${v.personnes}`)
+  const reste = variantes.length - vues.length
+  return vues.join(' · ') + (reste > 0 ? ` · et ${reste} autre${reste > 1 ? 's' : ''}` : '')
+}
+
 export function lienMetier(cle: string): string {
   return '#/metiers/' + encodeURIComponent(cle)
 }
@@ -153,6 +162,23 @@ export function Metiers({ d, perimetre, setPerimetre }: { d: Donnees; perimetre:
   const avecMetier = useMemo(() => new Set(resumes.flatMap((r) => r.personnes.map(([id]) => id))).size, [resumes])
   const visibles = lignesAffichees(liste, page, PAR_PAGE, impression)
 
+  // Libellés qui ne sont pas des métiers tels quels, avec leur proposition, pour le périmètre choisi
+  const aRevoir = useMemo(() => {
+    const m = membres(d, perimetre)
+    const par = new Map<string, { libelle: string; corr: Correction; personnes: Set<string> }>()
+    for (const ind of d.arbre.individus.values()) {
+      if (m && !m.has(ind.id)) continue
+      for (const l of ind.metiers.flatMap(decouperMetiers)) {
+        const k = sansAccents(l)
+        const deja = par.get(k)
+        if (deja) { deja.personnes.add(ind.id); continue }
+        const corr = corriger(l)
+        if (corr) par.set(k, { libelle: l, corr, personnes: new Set([ind.id]) })
+      }
+    }
+    return [...par.values()].sort((a, b) => b.personnes.size - a.personnes.size || a.libelle.localeCompare(b.libelle, 'fr'))
+  }, [d, perimetre])
+
   const exporter = () => {
     telecharger('metiers.csv', versCsv([
       ['Métier', 'Formes', 'Personnes', 'Hommes', 'Femmes', 'Nés de', 'Nés jusqu’à', 'Communes principales'],
@@ -167,7 +193,7 @@ export function Metiers({ d, perimetre, setPerimetre }: { d: Donnees; perimetre:
     <section class="ecran">
       <header class="titre-ecran">
         <h1>Métiers</h1>
-        <p class="sous-titre">Les professions de la famille. Les formes masculine et féminine d'un même métier sont réunies, ainsi que les variantes d'écriture.</p>
+        <p class="sous-titre">Les professions de la famille. Les formes masculine et féminine d'un même métier sont réunies, ainsi que les variantes d'écriture et les intitulés d'une même profession (agent des chemins de fer, par exemple).</p>
       </header>
 
       <div class="filtres">
@@ -202,8 +228,10 @@ export function Metiers({ d, perimetre, setPerimetre }: { d: Donnees; perimetre:
               <tr key={r.metier.cle}>
                 <td class="mt-nom">
                   <a href={lienMetier(r.metier.cle)} class="commune">{r.metier.principal}</a>
-                  {r.metier.feminin && <span class="mt-feminin bloc">{r.metier.feminin}</span>}
-                  {r.metier.variantes.length > 2 && <span class="contexte" title={r.metier.variantes.map((v) => v.libelle).join(' · ')}>{r.metier.variantes.length} formes</span>}
+                  {r.metier.groupe
+                    ? <span class="mt-feminin bloc mt-formes">{formesResumees(r.metier.variantes)}</span>
+                    : r.metier.feminin && <span class="mt-feminin bloc">{r.metier.feminin}</span>}
+                  {r.metier.variantes.length > 2 && !r.metier.groupe && <span class="contexte" title={r.metier.variantes.map((v) => v.libelle).join(' · ')}>{r.metier.variantes.length} formes</span>}
                 </td>
                 <td class="mt-col-effectif"><Effectif r={r} max={maxPersonnes} /></td>
                 <td class="nombre mt-h">{r.hommes ? nombre(r.hommes) : <span class="vide">–</span>}</td>
@@ -220,6 +248,38 @@ export function Metiers({ d, perimetre, setPerimetre }: { d: Donnees; perimetre:
         </table>
         {!liste.length && <p class="aucun">Aucun métier ne correspond.</p>}
       </div>
+
+      {aRevoir.length > 0 && (
+        <section class="mt-revoir" aria-labelledby="mt-revoir-titre">
+          <h2 id="mt-revoir-titre">À revoir <span class="vide">{nombre(aRevoir.length)} libellé{aRevoir.length > 1 ? 's' : ''}</span></h2>
+          <p class="aide">Ces libellés ne sont pas des métiers tels quels. Les propositions ne modifient pas le fichier : à reporter dans l’arbre si vous les retenez.</p>
+          <div class="tableau-conteneur">
+            <table class="tableau mt-tableau">
+              <thead>
+                <tr>
+                  <th>Libellé</th>
+                  <th class="nombre">Personnes</th>
+                  <th>Problème</th>
+                  <th>Proposition</th>
+                </tr>
+              </thead>
+              <tbody>
+                {aRevoir.map((x) => {
+                  const cle = d.metiers.cleDe(x.libelle)
+                  return (
+                    <tr key={sansAccents(x.libelle)}>
+                      <td>{cle ? <a href={lienMetier(cle)} class="commune">{x.libelle}</a> : x.libelle}</td>
+                      <td class="nombre">{nombre(x.personnes.size)}</td>
+                      <td><span class="mt-categorie">{x.corr.categorie}</span><span class="contexte">{x.corr.note}</span></td>
+                      <td class="mt-proposition">{x.corr.proposition}</td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
       <Pagination page={page} pages={Math.ceil(liste.length / PAR_PAGE)} aller={(p) => { setPage(p); window.scrollTo({ top: 0 }) }} />
     </section>
   )
