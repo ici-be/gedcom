@@ -78,6 +78,16 @@ def juger(e, c):
     d, m, y = e['dmy']
     cible = f'{y:04d}-{m:02d}-{d:02d}'
     dates = [(FAITS.get(t), ds) for t, _, ds, _ in c['faits']]
+    # Index de Bruxelles : « Birth 6 » (jour seul) à côté de « BirthRegistration 9 Apr 1888 » → 1888-04-06
+    # (mois précédent si le jour dépasse celui de la déclaration)
+    reg = {t.removesuffix('Registration'): ds[0] for t, _, ds, _ in c['faits'] if t.endswith('Registration') and ds}
+    for t, o, ds, _ in c['faits']:
+        if not ds and o.strip().isdigit() and int(o) <= 31 and t in reg:
+            ry, rm, rd = map(int, reg[t].split('-'))
+            jj = int(o)
+            if jj > rd:
+                ry, rm = (ry, rm - 1) if rm > 1 else (ry - 1, 12)
+            dates.append((FAITS.get(t), [f'{ry:04d}-{rm:02d}-{jj:02d}']))
     exacte = any(f == nat and cible in ds for f, ds in dates)
     proche = nat == 'n' and any(f == 'n' and any(abs(int(x[-2:]) - d) <= 3 and x[:7] == cible[:7] for x in ds) for f, ds in dates)
     if e['kind'] == 'fam':

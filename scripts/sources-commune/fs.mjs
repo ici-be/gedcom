@@ -4,6 +4,9 @@
 //   node fs.mjs extrait D DGS IMAGE [LARGEUR] [REGION]
 //        télécharge l'image (cache D/fs/DGS_IMAGE.jpg), en tire un extrait (REGION : full ou pct:x,y,l,h comme IIIF)
 //        réduit à LARGEUR (1200 par défaut) et affiche son chemin, puis le lien ark de l'image.
+//   node fs.mjs ark D 3:1:XXXX [LARGEUR] [REGION]
+//        même chose à partir du lien ark d'une image (candidat de l'index FamilySearch) : affiche aussi film et numéro,
+//        pour lire ensuite les images voisines avec « extrait ».
 // Une pause de 0,7 s suit chaque téléchargement, comme à la main.
 import { createRequire } from 'node:module'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -54,8 +57,16 @@ if (cmd === 'ancres') {
 } else if (cmd === 'film') {
   const f = await film(r[0])
   console.log(f.dgs, f.arks.length, 'images', f.titre)
-} else if (cmd === 'extrait') {
-  const [dgs, im, largeur = '1200', region = 'full'] = r
+} else if (cmd === 'extrait' || cmd === 'ark') {
+  let [dgs, im, largeur = '1200', region = 'full'] = r
+  if (cmd === 'ark') {
+    const ark0 = /3:1:[A-Z0-9-]+/.exec(dgs)?.[0]
+    const ni = ark0 && await nomImage(ark0)
+    if (!ni) { console.log('image FamilySearch introuvable :', dgs); process.exit(1) }
+    ;[largeur = '1200', region = 'full'] = r.slice(1)
+    dgs = ni.dgs; im = String(ni.image)
+    console.log(`film ${dgs}, image ${im}`)
+  }
   const f = await film(dgs)
   const ark = f.arks[Number(im) - 1]
   if (!ark) { console.log('pas d’image', im, 'dans le film', dgs, `(${f.arks.length} images)`); process.exit(1) }

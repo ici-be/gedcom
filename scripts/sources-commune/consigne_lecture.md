@@ -20,6 +20,12 @@ voisins. Un film contient souvent plusieurs registres à la suite (baptêmes, pu
 civil, naissances, mariages et décès année par année, avec tables) : si l'image lue n'est pas du bon type, cherche
 la bonne section en sautant de 10 en 10. Le champ `index_fs` de l'événement, s'il existe, donne ce que l'index
 nominatif de FamilySearch a relevé (date exacte, parents) : c'est une aide pour reconnaître l'acte, pas une preuve.
+**Candidats de l'index FamilySearch** : chaque ligne de `index_fs` finit par le lien ark d'une image
+(`→ 3:1:…`). Commence par elle : `node fs.mjs ark D 3:1:… LARGEUR REGION` affiche le film et le numéro de
+l'image, le chemin du JPEG puis le lien ark (images voisines : `node fs.mjs extrait D DGS NUMÉRO …`). Si l'acte
+y est (même personne et au moins un parent ou le conjoint), `src` = ce lien ark ; sinon passe aux registres
+Agatha. Pour un mariage, ce doit être l'acte de mariage lui-même, pas une publication de bans ni la mention
+d'un divorce. Un événement peut n'avoir que des candidats FamilySearch (`registres` vide).
 Le champ `indications`, s'il existe, donne la fiche d'une base d'index locale (paroisse, date exacte, graphie du
 nom, registre ou page) : la date qui y figure est souvent plus juste que celle de l'arbre ; sers-t'en pour
 reconnaître la paroisse sur l'image et viser le bon jour, et signale l'écart de date dans `ecart`.
@@ -52,6 +58,11 @@ un registre voisin s'il le faut.
   (un registre « 1799-1800 » peut être celui de l'an VIII ou de l'an IX) : si le registre proposé ne couvre pas la
   date, cherche le registre voisin du même type dans `D/agatha_CS.json` (`python3 -I agatha.py images D BOOKPART`),
   et pour 1796-1800 pense aussi au registre paroissial de baptêmes.
+- **Grandes villes** (Bruxelles, Anvers…) : une année d'état civil peut être répartie en plusieurs volumes, chacun
+  une tranche de numéros d'actes (indiquée entre parenthèses dans `quoi` quand Agatha la donne). Les volumes
+  proposés sont classés du plus probable au moins probable ; ceux sans tranche viennent en dernier (ordre inconnu,
+  ou double exemplaire). Repère-toi aux numéros des actes et aux dates lues : si le volume ne couvre pas la date,
+  passe au suivant. Les autres volumes de l'année sont dans `D/agatha_CS.json` (`python3 -I agatha.py images D BOOKPART`).
 - Au plus ~12 images par événement. Au-delà, abandonne-le avec un motif précis (images lues, dates couvertes).
 - Plusieurs événements du lot peuvent se trouver sur la même image : lis-la une fois pour tous.
 

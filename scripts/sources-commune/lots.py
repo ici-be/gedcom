@@ -3,7 +3,7 @@
   python3 -I lots.py DOSSIER [TAILLE]     (TAILLE : 8 par défaut)
 
 Si DOSSIER/apparier.txt existe (sortie de apparier.py --tout), les candidats de l'index à date exacte
-et nom concordant sont joints à chaque événement (« index_fs »), comme aide à la lecture.
+et nom concordant, ou à nom et proches tous concordants, sont joints à chaque événement (« index_fs »), comme aide à la lecture.
 Si DOSSIER/indications.json existe ({"N": [texte, …]}, par ex. la fiche d'une base d'index locale avec
 paroisse, registre et page), ces textes sont joints à l'événement (« indications »).
 Écrit DOSSIER/lot_01.json, lot_02.json… (événements, proches à reconnaître, registres et images probables)
@@ -12,6 +12,7 @@ sous-agent grossit avec les images lues).
 """
 import json
 import os
+import re
 import sys
 from collections import Counter
 
@@ -32,13 +33,16 @@ if os.path.exists(f'{dossier}/apparier.txt'):
     for l in open(f'{dossier}/apparier.txt'):
         if l.startswith('#'):
             cur = int(l[1:].split()[0])
-        elif cur is not None and l.startswith('   DN'):
+        elif cur is not None and (l.startswith('   DN') or (re.match(r'   [-d]N\++ ', l) and ev.get(cur, {}).get('tag') == 'MARR'
+                                                            and 'Father In Law' in l)):
+            # date exacte et nom ; ou, pour un mariage, fiche de mariage sans date (index bruxellois) dont les
+            # époux et tous les parents concordent
             indices.setdefault(cur, []).append(l.strip()[2:].strip()[:300])
 indic = json.load(open(f'{dossier}/indications.json')) if os.path.exists(f'{dossier}/indications.json') else {}
 items = []
 for s in a:
     e = ev[s['n']]
-    if not s['registres']:
+    if not s['registres'] and s['n'] not in indices:
         print('sans registre :', s['n'], e['tag'], e['date'])
         continue
     it = {'n': s['n'], 'evenement': e['tag'][:4], 'date': e['date']}
@@ -52,10 +56,14 @@ for s in a:
     if str(s['n']) in indic:
         it['indications'] = indic[str(s['n'])]
     items.append(it)
-items.sort(key=lambda i: (i['registres'][0]['dossier'], i['registres'][0]['estimation']))
+def cle(i):
+    return (i['registres'][0]['dossier'], i['registres'][0]['estimation']) if i['registres'] else ('~index FS', str(i['n']))
+
+
+items.sort(key=cle)
 lots, cur = [], []
 for it in items:
-    if len(cur) >= taille or (cur and cur[-1]['registres'][0]['dossier'] != it['registres'][0]['dossier'] and len(cur) >= taille * 2 // 3):
+    if len(cur) >= taille or (cur and cle(cur[-1])[0] != cle(it)[0] and len(cur) >= taille * 2 // 3):
         lots.append(cur)
         cur = []
     cur.append(it)
@@ -66,5 +74,5 @@ for f in os.listdir(dossier):
         os.remove(f'{dossier}/{f}')
 for k, l in enumerate(lots, 1):
     json.dump(l, open(f'{dossier}/lot_{k:02d}.json', 'w'), ensure_ascii=False, indent=1)
-    print(f'lot_{k:02d}', len(l), Counter(i['registres'][0]['quoi'] for i in l).most_common(2))
+    print(f'lot_{k:02d}', len(l), Counter(i['registres'][0]['quoi'] if i['registres'] else 'index FS seul' for i in l).most_common(2))
 print(len(lots), 'lots,', len(items), 'événements')
