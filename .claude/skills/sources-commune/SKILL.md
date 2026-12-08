@@ -39,11 +39,14 @@ par ex. `<scratchpad>/<commune>`.
 4. **Registres Agatha** : `python3 -I agatha.py registres D <Commune>`, puis `python3 -I localiser.py D` et
    `python3 -I lots.py D 8`.
 
-5. **Lecture** : un sous-agent `general-purpose` par lot, 6 à 7 en parallèle au plus, avec ce prompt :
+5. **Lecture** : un sous-agent `general-purpose` par lot, avec `model: "sonnet"`, 6 à 7 en parallèle au plus, avec ce prompt :
    « Lis d'abord la consigne /home/bruno/projets/perso/gedcom/scripts/sources-commune/consigne_lecture.md et
    applique-la. LOT = D/lot_K.json ; D = … ; K = … ; commune : … . Lance les commandes Bash depuis
    /home/bruno/projets/perso/gedcom/scripts/sources-commune. » Ne jamais lire les images dans la conversation
    principale ; ne pas ouvrir les transcriptions des sous-agents.
+   **Relecture par Opus** : une fois les lots Sonnet finis, relancer un sous-agent `model: "opus"` (même consigne,
+   lot réduit aux seuls événements `douteux` ou « non trouvés » dont l'image est pâle ou illisible) ; son résultat
+   remplace celui de Sonnet pour ces événements.
 
 6. **Écriture** : dès que des lots sont finis, `node geneanet.mjs D --valider` (relançable : ce qui est déjà
    posé est sauté ; chaque lien est relu sur la fiche publique). En fin de course, relancer une dernière fois
