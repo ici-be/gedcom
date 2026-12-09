@@ -39,6 +39,11 @@ baptêmes, mariages et sépultures dans l'ordre des dates ; les registres d'éta
 La liste des registres de la commune (cote, années) est dans `D/ad18_registres.json` ; `node ad18.mjs liste D ID` charge
 un registre voisin s'il le faut.
 
+**Registre des Archives de la Haute-Marne** (champ `dgs` de la forme `ad52-ID`, ex. `ad52-1E0490_001`) : `node ad52.mjs extrait D ID IMAGE LARGEUR REGION`
+(IMAGE = numéro dans le registre, 1 = première ; une image = une page ou une double page) affiche le chemin du JPEG puis le lien permanent
+de l'image (`https://recherche.archives.haute-marne.fr/viewer/series/E/1E/…/?img=….jpg`) : c'est ce lien qui va dans `src`. Les registres
+d'avant 1792 mêlent baptêmes, mariages et sépultures dans l'ordre des dates. Liste des registres : `D/ad52_registres.json`.
+
 ## Méthode
 - Économise les images : commence à l'image estimée, à 900 px de large en `full`, juste pour lire les dates
   et repérer où se trouve l'acte ; puis zoome sur la page ou la colonne utile (`pct:…`, 1200-1400 px) pour lire

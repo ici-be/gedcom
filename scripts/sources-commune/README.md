@@ -27,6 +27,11 @@ un export GEDCOM récent dans `~/Téléchargements`.
    puis `python3 -I localiser_fs.py D` et `python3 -I lots.py D 8` (même format de lots ; `node fs.mjs extrait`
    pour lire une image). Les index néerlandais repris par FamilySearch n'ont pas d'image : `lots.py` joint
    leurs indications (`index_fs`) aux événements, sans les retenir d'office.
+   Pour une commune de la **Haute-Marne** (Archives départementales, collection départementale 1 E ; aucun lien existant) :
+   `node ad52.mjs registres D Commune` (→ `ad52_registres.json`), `node ad52.mjs liste D ID` (ID = `1E0490_001`, →
+   `fs_film_ad52-ID.json`), des repères approchés écrits à la main dans `fs_ancres.json` (première et dernière image du registre
+   avec les années de son titre), puis `localiser_fs.py` et `lots.py` ; lecture avec `node ad52.mjs extrait D ID IMAGE`.
+   Anubis (preuve de travail) est franchi par le Chrome de travail ; les images sont des JPEG pleine page.
    Pour une commune du **Cher** (liens existants sur archives18.fr) : `node ad18.mjs registres D Commune`
    (→ `ad18_registres.json`), `node ad18.mjs liste D ID` pour chaque registre utile (→ `fs_film_ad18-ID.json`, même
    format qu'un film FS), `node ad18.mjs ancres D` (→ `fs_ancres.json`), puis `localiser_fs.py` et `lots.py` comme
