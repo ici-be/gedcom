@@ -97,6 +97,7 @@ for e in evs:
         est = max(1, min(n_im, est))
         ims = list(range(max(1, est - mg), min(n_im, est + mg) + 1))
         regs.append({'dgs': dgs, 'dossier': dgs, 'quoi': (f"AD Cher, registre {dgs[5:]} {films[dgs].get('titre', '')}" if dgs.startswith('ad18-')
+                                                  else f"AD Ardennes, registre {dgs[5:]} {films[dgs].get('titre', '').split(' • ')[0]}" if dgs.startswith('ad08-')
                                                   else f"AD Haute-Marne, registre {dgs[5:]} {films[dgs].get('titre', '')}" if dgs.startswith('ad52-')
                                                   else f"film FS {dgs} {films[dgs].get('titre', '')}").strip(),
                      'estimation': est, 'images': ims, 'repere_le_plus_proche_jours': dist})

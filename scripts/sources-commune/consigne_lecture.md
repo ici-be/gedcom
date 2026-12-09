@@ -39,6 +39,11 @@ baptêmes, mariages et sépultures dans l'ordre des dates ; les registres d'éta
 La liste des registres de la commune (cote, années) est dans `D/ad18_registres.json` ; `node ad18.mjs liste D ID` charge
 un registre voisin s'il le faut.
 
+**Registre des Archives des Ardennes** (champ `dgs` de la forme `ad08-ID`) : `node ad08.mjs extrait D ID IMAGE LARGEUR REGION`
+(mêmes réglages qu'`ad18.mjs`) affiche le chemin du JPEG puis le lien de l'image (`https://archives.cd08.fr/ark:75583/…`) : c'est ce lien
+qui va dans `src`. Registres de la commune : `D/ad08_registres.json` ; les registres paroissiaux (EDEPOT/…/E n) mêlent baptêmes,
+mariages et sépultures dans l'ordre des dates.
+
 **Registre des Archives de la Haute-Marne** (champ `dgs` de la forme `ad52-ID`, ex. `ad52-1E0490_001`) : `node ad52.mjs extrait D ID IMAGE LARGEUR REGION`
 (IMAGE = numéro dans le registre, 1 = première ; une image = une page ou une double page) affiche le chemin du JPEG puis le lien permanent
 de l'image (`https://recherche.archives.haute-marne.fr/viewer/series/E/1E/…/?img=….jpg`) : c'est ce lien qui va dans `src`. Les registres
