@@ -70,6 +70,8 @@ for n, d in R.items():
             use['Archives de la Ville de Bruxelles, registres de population'] += 1
         elif 'archivesdepartementales.lenord.fr' in (d.get('src') or ''):
             use['Archives départementales du Nord'] += 1
+        elif 'archives.cd08.fr' in (d.get('src') or ''):
+            use['Archives départementales des Ardennes'] += 1
         elif 'archives.haute-marne.fr' in (d.get('src') or ''):
             use['Archives départementales de la Haute-Marne'] += 1
         elif 'archives18.fr' in (d.get('src') or ''):
@@ -85,6 +87,7 @@ avb = use['Archives de la Ville de Bruxelles, registres de population']
 adn = use['Archives départementales du Nord']
 ad18 = use['Archives départementales du Cher']
 ad52 = use['Archives départementales de la Haute-Marne']
+ad08 = use['Archives départementales des Ardennes']
 deja = [n for n, v in J.items() if v == 'déjà présent']
 datees = [n for n, e in ev.items() if e['dmy']]
 cat = collections.Counter('ancêtres' if e['rel'].startswith('Sosa') else 'frères et sœurs' if e['rel'].startswith('fratrie')
@@ -94,7 +97,7 @@ L = [f"# {commune} : liens d’actes ajoutés sur Geneanet\n",
      f"Le {datetime.date.today():%d/%m/%Y}, {nb} liens ont été posés dans le champ Source des événements de {commune} qui n’en avaient pas "
      f"({len(ev)} événements retenus, dont {len(datees)} à date complète ; {', '.join(portee)}). "
      f"{fs} liens FamilySearch repérés par l’index nominatif (nom, date exacte et parents concordants) ; {fsl} liens FamilySearch et "
-     f"{nb - fs - fsl - avb - adn - ad18 - ad52} liens Agatha lus sur l’image" + (f" ; {adn} liens Archives départementales du Nord" if adn else '') + (f" ; {ad18} liens Archives départementales du Cher" if ad18 else '') + (f" ; {ad52} liens Archives départementales de la Haute-Marne" if ad52 else '') + (f" ; {avb} liens vers les registres de population des Archives de la Ville de Bruxelles" if avb else '') + ". Chaque lien a été relu sur la fiche publique juste après l’enregistrement. Aucune date ni aucun nom n’a été modifié."
+     f"{nb - fs - fsl - avb - adn - ad18 - ad52 - ad08} liens Agatha lus sur l’image" + (f" ; {adn} liens Archives départementales du Nord" if adn else '') + (f" ; {ad18} liens Archives départementales du Cher" if ad18 else '') + (f" ; {ad52} liens Archives départementales de la Haute-Marne" if ad52 else '') + (f" ; {ad08} liens Archives départementales des Ardennes" if ad08 else '') + (f" ; {avb} liens vers les registres de population des Archives de la Ville de Bruxelles" if avb else '') + ". Chaque lien a été relu sur la fiche publique juste après l’enregistrement. Aucune date ni aucun nom n’a été modifié."
      + (f" {len(BAP)} naissance(s) de l’arbre, qui avaient en fait la date d’un acte de baptême muet sur la naissance, sont devenues des baptêmes (même date, même lieu)." if BAP else '')
      + (f" {len(deja)} événement(s) avaient déjà leur lien sur la fiche en ligne." if deja else '')
      + " Outil : `scripts/sources-commune/` du dépôt gedcom ; détail : `evenements.json`, `resultats*.jsonl`, `journal.jsonl`.\n",
@@ -140,4 +143,4 @@ if sans:
 t = re.sub(r' ([:;?!])(?=\s)', ' \\1', '\n'.join(L))
 nom = unicodedata.normalize('NFKD', commune).encode('ascii', 'ignore').decode().lower().replace(' ', '-')
 open(f'{W}/rapport_{nom}.md', 'w').write(t)
-print(f'{W}/rapport_{nom}.md :', nb, 'posés (index FS', fs, '; films FS', fsl, '; Agatha', nb - fs - fsl - avb - adn - ad18 - ad52, '; AVB', avb, '; AD Nord', adn, '; AD Cher', ad18, '; AD Haute-Marne', ad52, ') ;', len(douteux), 'douteux')
+print(f'{W}/rapport_{nom}.md :', nb, 'posés (index FS', fs, '; films FS', fsl, '; Agatha', nb - fs - fsl - avb - adn - ad18 - ad52 - ad08, '; AVB', avb, '; AD Nord', adn, '; AD Cher', ad18, '; AD Haute-Marne', ad52, '; AD Ardennes', ad08, ') ;', len(douteux), 'douteux')
