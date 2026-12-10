@@ -31,7 +31,7 @@ def registres(dossier, commune):
         next((x for x in lieux if c in [m.strip() for m in x['CURRENT_NAME'].lower().split('/')]), lieux[0])
     paroisses = {}
     # la recherche renvoie peu de résultats : « Meise » rend les sections (Imde, Rossem…) mais pas « Meise: Sint-Martinus »
-    for terme in (commune, f'{lieu["CURRENT_NAME"]}:'):
+    for terme in (commune, f'{lieu["CURRENT_NAME"]}:', f'{lieu["CURRENT_NAME"]}: Saint', f'{lieu["CURRENT_NAME"]}: Notre'):
         for x in json.loads(curl('-X', 'POST', BASE + 'ajax.php', '--data-urlencode', 'method=getPlaces', '--data-urlencode', f'term={terme}')):
             if x['PLACEPOINT_ID'] == lieu['PLACEPOINT_ID']:
                 paroisses[x['PARISH_ID']] = x
