@@ -21,6 +21,8 @@ marge = int(sys.argv[2]) if len(sys.argv) > 2 else 3
 evs = json.load(open(f'{dossier}/evenements.json'))
 fait = {json.loads(l)['n'] for l in open(f'{dossier}/resultats.jsonl')} if os.path.exists(f'{dossier}/resultats.jsonl') else set()
 regs = [dict(r, tab=t) for t in ('PR', 'CS') for r in json.load(open(f'{dossier}/agatha_{t}.json')) if str(r['dispo']) == '1']
+# un registre commun à deux paroisses (Charleroi) est listé deux fois : ne le garder qu'une fois
+regs = list({(r['tab'], r['bp']): r for r in regs}.values())
 ancres = json.load(open(f'{dossier}/ancres.json'))
 
 MOTS = {'n': ('baptême', 'naissance'), 'd': ('sépulture', 'décès'), 'm': ('mariage',)}
@@ -71,7 +73,8 @@ def candidats(e):
     # par distance à la date ; ceux dont la tranche est inconnue viennent après.
     annuels = [r for r in out if r['de'] == r['a'] == y and 'mélangé' not in r['quoi'].lower()]
     if len(annuels) < 2:
-        return out[:2]
+        # ville à plusieurs paroisses (Charleroi : Ville Basse et Ville Haute) : un registre de plus
+        return out[:3]
     tr = {r['bp']: tranche(r['rem']) for r in annuels}
     total = max([b for t in tr.values() if t for b in t if b] or [0])
     j0, j1, j = jour(1, 1, y), jour(31, 12, y), jour(d, m, y)
