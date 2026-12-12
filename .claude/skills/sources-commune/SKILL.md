@@ -1,6 +1,6 @@
 ---
 name: sources-commune
-description: Compléter les sources (liens vers les images d'actes FamilySearch ou Agatha) des événements Geneanet d'une commune, pour les ancêtres, les ancêtres avec leurs frères et sœurs, ou toutes les personnes de l'arbre. À utiliser quand Bruno donne une commune (« fais Turnhout », « complète les sources de Nethen, tous ») et éventuellement la portée.
+description: Compléter les sources (liens vers les images d'actes FamilySearch ou Agatha) des événements Geneanet d'une commune, pour les ancêtres, les ancêtres avec leurs frères et sœurs, ou toutes les personnes de l'arbre. À utiliser quand Bruno donne une commune (« fais Turnhout », « complète les sources de Nethen, tous ») et éventuellement la portée, ou lance le skill sans argument (la commune la plus fournie en sources à trouver est alors choisie automatiquement).
 ---
 
 # Sources d'une commune
@@ -10,7 +10,18 @@ Bruno donne : la **commune** et, facultativement, la **portée** :
 - `fratrie` (par défaut) : plus leurs frères et sœurs ;
 - `tous` : toutes les personnes et unions de l'arbre ayant un événement dans la commune.
 
-Si la portée n'est pas dite, prendre `fratrie` sans demander. Outil : `scripts/sources-commune/` (son README
+Si la portée n'est pas dite, prendre `fratrie` sans demander.
+
+**Sans argument** (ni commune ni portée) : ne rien demander, lancer `python3 -I choisir.py` (export le plus
+récent de `~/Téléchargements`). Il classe les communes par nombre d'événements datés sans lien chez les ancêtres,
+leurs unions et leurs frères et sœurs, écarte celles dont le dossier pCloud `Actes de <Commune>` est plus récent que
+l'export (séance déjà faite, export pas encore rafraîchi), et finit par `CHOIX  commune  portée  nb  nb_tous` :
+portée `tous` si la commune compte moins de 100 événements datés sans lien dans l'arbre entier, `fratrie` sinon.
+Annoncer à Bruno en une ligne la commune et la portée retenues (avec les deux comptes), puis dérouler comme si
+elles avaient été données. Si la commune retenue est hors de la Belgique et des départements gérés par l'outil
+(voir le README), prendre la suivante du classement en le disant.
+
+Outil : `scripts/sources-commune/` (son README
 détaille chaque script). Commandes à lancer depuis ce dossier ; `D` = dossier de travail dans le scratchpad,
 par ex. `<scratchpad>/<commune>`.
 
@@ -62,7 +73,7 @@ par ex. `<scratchpad>/<commune>`.
 8. **Réponse à Bruno** : nombre de liens posés (FamilySearch / Agatha), non trouvés, points à vérifier, lien
    du dossier pCloud. Pas de liste détaillée des écarts : elle est dans le rapport.
 
-Si Bruno lance le skill sans nommer de commune, lui demander laquelle (et la portée s'il le souhaite).
+Si Bruno donne une portée sans commune, prendre la commune proposée par `choisir.py` avec cette portée.
 
 ## Règles
 - Ne jamais modifier une date ni un nom dans l'arbre : seulement le champ Source, vide.

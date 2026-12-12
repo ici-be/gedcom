@@ -13,6 +13,10 @@ un export GEDCOM récent dans `~/Téléchargements`.
 
 ## Étapes
 
+0. **Choix de la commune** (facultatif) : `python3 -I choisir.py [--seuil 100] [--top 10] [--sans-pcloud]` classe les
+   communes par nombre d'événements datés sans lien chez les ancêtres de @I21@, leurs unions et leurs frères et sœurs,
+   écarte celles dont le dossier pCloud `Actes de <Commune>` a bougé après l'export, et propose la portée : `tous` sous
+   SEUIL événements datés sans lien dans l'arbre entier, `fratrie` au-delà (dernière ligne `CHOIX`, séparée par des tabulations).
 1. **Sélection** : `python3 -I selection.py D Commune [--portee ancetres|fratrie|tous] [--ref @I21@] [--ged EXPORT]`
    → `evenements.json`, `ancres.json` (liens déjà posés dans la commune, qui servent de repères dans les registres).
 2. **Index FamilySearch** : `node fs_index.mjs D Commune` → `fs_index.jsonl`. Une requête toutes les 4 s ;
