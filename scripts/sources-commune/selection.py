@@ -76,7 +76,7 @@ for rid, rec in A.r.items():
         tag = b[0][1] if b[0][1] != 'EVEN' else 'EVEN ' + ([x for _, t, x in b if t == 'TYPE'] or [''])[0]
         texte = ''.join(x if t == 'CONC' else '\n' + x for _, t, x in b)
         liens = re.findall(r'https?://[^\s@]+', texte)
-        e = {'id': rid, 'tag': tag, 'date': date, 'dmy': date_dmy(date), 'rel': rel}
+        e = {'id': rid, 'tag': tag, 'date': date, 'dmy': date_dmy(date), 'rel': rel, 'lieu': plac[0]}
         if liens:
             ancres.append({'tag': tag, 'date': date, 'dmy': e['dmy'], 'lien': liens[0]})
             continue
