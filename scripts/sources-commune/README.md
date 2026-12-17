@@ -32,6 +32,8 @@ un export GEDCOM récent dans `~/Téléchargements`.
    FICHIER.jpg` découpe l'acte seul, à faire confirmer (parents, conjoint) par des lecteurs, 20 actes par lot. Sans candidat : lire les noms
    du jour dans le cache (enfant naturel sous le nom de la mère, nom déformé). L'acte de mariage tranche une date de naissance douteuse.
    Les types `Parochieregisters (dopen|huwelijken|begrafenissen)` couvrent aussi Leest, Hombeek, Heffen, Muizen, et donnent le fichier Agatha.
+   Pour les paroisses : `python3 -I rivierenland_paroisses.py D` cherche tous les actes du jour et donne l'image Agatha exacte (Malines : 136 actes
+   sur 144, tous confirmés à la lecture) ; à lancer avant de feuilleter un registre.
    Pour l'état civil de ces villes, commencer par là : l'index donne l'image sans tâtonner dans les registres.
 4. **Registres Agatha** (sans navigateur) : `python3 -I agatha.py registres D Commune`, puis
    `python3 -I localiser.py D` → `a_lire.json` (registre et images probables de chaque acte restant), puis
