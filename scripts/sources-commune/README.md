@@ -23,6 +23,11 @@ un export GEDCOM récent dans `~/Téléchargements`.
    FamilySearch refuse (429) au-delà d'une soixantaine de requêtes rapides.
 3. **Rapprochement** : `python3 -I apparier.py D --tout` → les actes dont la date exacte, le nom et un parent
    (ou le conjoint) concordent vont d'office dans `resultats.jsonl` ; les autres candidats sont listés en texte.
+3 bis. **Rivierenland** (Malines, Lierre, Duffel, Willebroek ; HTTP simple, sans navigateur ni session) :
+   `python3 -I rivierenland.py cherche Overlijdensakte StringField3=NOM StringField4=PRÉNOM DateField1=ANNÉE` cherche dans l'index
+   nominatif des archives de Malines (état civil de l'an III à 1925/1950, sauf naissances et décès de l'an IV) ; `infos ID`, `image ID
+   FICHIER.jpg`, `enfants ID`. Lien : `https://www.genealogischebronnenrivierenland.be/Databank?bestandid=ID&collectieid=8486A1F4-325F-4A84-8F8D-AED34B9733F7`.
+   Pour l'état civil de ces villes, commencer par là : l'index donne l'image sans tâtonner dans les registres.
 4. **Registres Agatha** (sans navigateur) : `python3 -I agatha.py registres D Commune`, puis
    `python3 -I localiser.py D` → `a_lire.json` (registre et images probables de chaque acte restant), puis
    `python3 -I lots.py D 8` → `lot_KK.json`.

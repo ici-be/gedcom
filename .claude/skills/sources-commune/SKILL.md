@@ -47,6 +47,9 @@ par ex. `<scratchpad>/<commune>`.
    liste des autres candidats (texte seulement) : un candidat évident mais mal noté peut être ajouté à la main
    dans `resultats.jsonl` (`{"n", "src", "lu", "origine": "index FS (revu)"}`).
 
+   **Malines, Lierre, Duffel, Willebroek** : pour l'état civil (an III à 1925/1950), chercher d'abord dans l'index de
+   Rivierenland avec `rivierenland.py` (voir le README).
+
 4. **Registres Agatha** : `python3 -I agatha.py registres D <Commune>`, puis `python3 -I localiser.py D` et
    `python3 -I lots.py D 8`.
 
@@ -76,6 +79,8 @@ par ex. `<scratchpad>/<commune>`.
 Si Bruno donne une portée sans commune, prendre la commune proposée par `choisir.py` avec cette portée.
 
 ## Règles
+- Sauvegarder `D` sur pCloud dès la sélection faite et après chaque passe d'écriture : le scratchpad est dans `/tmp`, vidé au
+  redémarrage (séance de Malines interrompue le 16/12/2026).
 - Ne jamais modifier une date ni un nom dans l'arbre : seulement le champ Source, vide.
 - Pas de réimport GEDCOM : tout passe par l'éditeur en ligne (script `geneanet.mjs`).
 - Espace fine insécable (U+202F) devant « : » et « ; » dans les textes français.

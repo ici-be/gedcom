@@ -104,6 +104,13 @@ def juger(e, c):
     return noms, exacte, proche, liens
 
 
+def autre_acte(e, c):
+    """Vrai si la fiche vient d'un acte d'une autre nature : un acte de décès indexé donne souvent aussi la date de
+    naissance du défunt (Malines, 16/12/2026) ; son image n'est pas l'acte de naissance."""
+    natures = {FAITS.get(t.removesuffix('Registration')) for t, *_ in c['faits']}
+    return NATURE.get(e['tag'][:4]) == 'n' and bool(natures & {'d', 'm'})
+
+
 def resume(c):
     f = '; '.join(f'{t} {o}' for t, o, _, _ in c['faits'])
     p = ', '.join(f'{r} {n}' for r, n in c['proches'] if r not in ('Principal',))
@@ -119,7 +126,7 @@ for n, e in sorted(evs.items()):
         if not c['img']:
             continue
         noms, exacte, proche, liens = juger(e, c)
-        if noms and exacte and liens and all(liens):
+        if noms and exacte and liens and all(liens) and not autre_acte(e, c):
             bons.append(c)
     imgs = {c['img'] for c in bons}
     if len(imgs) == 1:

@@ -30,7 +30,7 @@ const faits = new Set(J.filter(j => j.etat === 'posé' || j.etat === 'déjà pr�
 const convertis = new Set(J.filter(j => j.bapteme && (j.etat === 'posé' || j.etat === 'converti')).map(j => j.n))
 const sansBapteme = opts.includes('--sans-bapteme')
 const res = new Map()
-for (const f of readdirSync(dossier).filter(f => /^resultats.*\.jsonl$/.test(f)).sort()) for (const r of lignes(`${dossier}/${f}`)) if (r.src && !r.douteux) res.set(r.n, r) // la dernière ligne l'emporte
+for (const f of readdirSync(dossier).filter(f => /^resultats.*\.jsonl$/.test(f)).sort()) for (const r of lignes(`${dossier}/${f}`)) { if (r.src && !r.douteux) res.set(r.n, r); else if (r.douteux) res.delete(r.n) } // la dernière ligne l'emporte, y compris un « douteux » décidé après coup
 
 // date sans jour (« FEB 1733 », « 1706 ») : [0, mois ou 0, année]
 const dmyPartiel = (d) => [0, 1 + ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'].indexOf(/\b([A-Z]{3}) \d{4}$/.exec(d)?.[1]), Number(d.match(/\d{4}/)[0])]
