@@ -27,6 +27,11 @@ un export GEDCOM récent dans `~/Téléchargements`.
    `python3 -I rivierenland.py cherche Overlijdensakte StringField3=NOM StringField4=PRÉNOM DateField1=ANNÉE` cherche dans l'index
    nominatif des archives de Malines (état civil de l'an III à 1925/1950, sauf naissances et décès de l'an IV) ; `infos ID`, `image ID
    FICHIER.jpg`, `enfants ID`. Lien : `https://www.genealogischebronnenrivierenland.be/Databank?bestandid=ID&collectieid=8486A1F4-325F-4A84-8F8D-AED34B9733F7`.
+   Pour un lot : `python3 -I rivierenland_index.py D [AN_MIN]` rapproche tous les événements civils de `D/evenements.json` par date, nom et
+   prénom (graphies et traductions comprises) → `resultats_index_riv.jsonl` et `rivierenland_revoir.txt` ; puis `rivierenland.py acte ID "NOM PRÉNOM"
+   FICHIER.jpg` découpe l'acte seul, à faire confirmer (parents, conjoint) par des lecteurs, 20 actes par lot. Sans candidat : lire les noms
+   du jour dans le cache (enfant naturel sous le nom de la mère, nom déformé). L'acte de mariage tranche une date de naissance douteuse.
+   Les types `Parochieregisters (dopen|huwelijken|begrafenissen)` couvrent aussi Leest, Hombeek, Heffen, Muizen, et donnent le fichier Agatha.
    Pour l'état civil de ces villes, commencer par là : l'index donne l'image sans tâtonner dans les registres.
 4. **Registres Agatha** (sans navigateur) : `python3 -I agatha.py registres D Commune`, puis
    `python3 -I localiser.py D` → `a_lire.json` (registre et images probables de chaque acte restant), puis
