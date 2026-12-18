@@ -43,6 +43,11 @@ un export GEDCOM récent dans `~/Téléchargements`.
    puis `python3 -I localiser_fs.py D` et `python3 -I lots.py D 8` (même format de lots ; `node fs.mjs extrait`
    pour lire une image). Les index néerlandais repris par FamilySearch n'ont pas d'image : `lots.py` joint
    leurs indications (`index_fs`) aux événements, sans les retenir d'office.
+   Plusieurs communes à la fois (un pays entier) : `selection.py D "A|B|C"` puis ne garder que les lieux voulus ; `localiser_fs.py`
+   ne cherche alors un événement que dans les films où un lien déjà posé est de la même commune. Communes sans repère :
+   `node fs_catalogue.mjs D/catalogue.json Commune…` donne les films du catalogue FamilySearch et leur contenu livre par livre ; en
+   faire des lots sans estimation (`estimation` nulle, `images` vide) que les lecteurs sondent par dichotomie (séance des Pays-Bas,
+   18/12/2026, script `vague2.py` dans le dossier pCloud).
    Pour une commune de la **Haute-Marne** (Archives départementales, collection départementale 1 E ; aucun lien existant) :
    `node ad52.mjs registres D Commune` (→ `ad52_registres.json`), `node ad52.mjs liste D ID` (ID = `1E0490_001`, →
    `fs_film_ad52-ID.json`), des repères approchés écrits à la main dans `fs_ancres.json` (première et dernière image du registre

@@ -60,6 +60,14 @@ def estimer(pts, j):
     return round(i0 + pente * (j - j0)), min(15, marge + 1 + int(ecart_ans))
 
 
+# dossier à plusieurs communes (selection.py « A|B|C ») : un événement n'est cherché que dans les films
+# où un lien déjà posé est de la même commune (premier élément du lieu)
+communes_film = {}
+for a in json.load(open(f'{D}/fs_ancres.json')):
+    if a.get('lieu'):
+        communes_film.setdefault(a['dgs'], set()).add(a['lieu'].split(',')[0].strip().lower())
+multi = len(set().union(*communes_film.values()) if communes_film else set()) > 1
+
 par = json.load(open(f'{D}/paroisses.json')) if os.path.exists(f'{D}/paroisses.json') else {}
 par_films, par_evs = par.get('films', {}), par.get('evenements', {})
 
@@ -85,6 +93,9 @@ for e in evs:
     for dgs, pts in tous.items():
         if dgs in films and dgs not in vus and pts[0][0] - 400 <= j <= pts[-1][0] + 400:
             cands.append((365 if encadre else -1, dgs, pts))
+    if multi and e.get('lieu'):
+        com = e['lieu'].split(',')[0].strip().lower()
+        cands = [c for c in cands if com in communes_film.get(c[1], ())]
     pe = par_evs.get(str(e['n']))
     if pe:
         dela = [c for c in cands if pe in par_films.get(c[1], [])]
