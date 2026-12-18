@@ -15,13 +15,13 @@ import sys
 dossier, cat = sys.argv[1], sys.argv[2]
 sosas = {int(x) for x in sys.argv[sys.argv.index('--sosa') + 1].split(',')} if '--sosa' in sys.argv else None
 catalogue = json.load(open(cat))
-TABLE = re.compile(r'klapper[s]? op (dopen|doop)|klapper[s]? op dopen|tables? de bapt|tables? (alphab|des bapt)|index.*(dopen|bapt)', re.I)
+TABLE = re.compile(r'(alfabetische )?tafels op (dopen|doop)|klapper[s]? op (dopen|doop)|klapper[s]? op dopen|tables? de bapt|tables? (alphab|des bapt)|index.*(dopen|bapt)', re.I)
 for c in json.load(open(f'{dossier}/cibles.json')):
     if sosas and c['sosa'] not in sosas:
         continue
     films = {}
     for f in catalogue.get(c['commune'], []):
-        for m in re.finditer(r'(Klappers? op [^-]*?|Tables? de [^-]*?)(\d{4})-(\d{4})', f['contenu']):
+        for m in re.finditer(r'((?:Alfabetische )?[Tt]afels op [^-]*?|Klappers? op [^-]*?|Tables? de [^-]*?)(\d{4})-(\d{4})', f['contenu']):
             if TABLE.search(m[1]) and int(m[2]) <= c['fenetre'][0] + 10 and int(m[3]) >= c['fenetre'][1] - 10:
                 films[f['dgs']] = {'dgs': f['dgs'], 'contenu': f['contenu'], 'cote': m[0].strip()}
     if not films:
