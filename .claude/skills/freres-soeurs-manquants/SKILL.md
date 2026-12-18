@@ -1,9 +1,25 @@
 ---
 name: freres-soeurs-manquants
-description: Cherche les frères et sœurs manquants des ancêtres (Sosa) d'Olivia qui n'en ont pas encore dans l'arbre, par les parents dans l'index nominatif de FamilySearch, et rend un tableau nom / Sosa / frères et sœurs manquants (date de naissance ou de baptême, lieu) / lien vers chaque acte ou vers la page d'index qui les liste. À utiliser quand Bruno demande les frères et sœurs manquants, les fratries à compléter, ou lance le skill avec un Sosa, un siècle ou un nombre de cibles. Par défaut seulement les Sosa, sans fratrie dans l'arbre, nés au XVIIIe siècle.
+description: Cherche les frères et sœurs manquants des ancêtres (Sosa) d'Olivia qui n'en ont pas encore dans l'arbre, par les tables alphabétiques scannées (klappers, tables de baptêmes) de la commune du Sosa sur FamilySearch, ou à défaut par l'index nominatif de FamilySearch, et rend un tableau nom / Sosa / frères et sœurs manquants (date de naissance ou de baptême, lieu) / lien vers chaque acte ou vers la page d'index qui les liste. À utiliser quand Bruno demande les frères et sœurs manquants, les fratries à compléter, ou lance le skill avec un Sosa, un siècle ou un nombre de cibles. Par défaut seulement les Sosa, sans fratrie dans l'arbre, nés au XVIIIe siècle.
 ---
 
 # Frères et sœurs manquants des Sosa
+
+## Méthode A (à préférer) : tables alphabétiques de la commune
+Beaucoup de paroisses brabançonnes ont sur FamilySearch un klapper des baptêmes (Pepingen 008453328, Sint-Pieters-Leeuw 008453313,
+Vlezenbeek 008453344, Oudenaken 008453290, Scheldewindeke 008412004, Bassilly « Tables » 008416215), alors que l'index nominatif n'a presque rien.
+1. `python3 -I cibles.py D …` (voir plus bas), puis `node ../sources-commune/fs_catalogue.mjs D/catalogue.json Commune…` pour les communes des cibles.
+2. `python3 -I tables.py D D/catalogue.json [--sosa …]` : écrit `D/lot_tables_<sosa>.json` (cible, parents, fenêtre, films de table) et liste les cibles sans table.
+3. Un sous-agent `general-purpose`, `model: "sonnet"` (lecture d'écriture manuscrite : Haiku non essayé), par cible, 5 en parallèle au plus, avec :
+   « Lis d'abord la consigne /home/bruno/projets/perso/gedcom/scripts/fratries/consigne_tables.md et applique-la. LOT = D/lot_tables_N.json ; D = … ;
+   lance les commandes Bash depuis /home/bruno/projets/perso/gedcom/scripts/sources-commune. » ~50 000 tokens et 2 à 3 min par cible, 6 à 20 images.
+   Résultat dans `D/tables_resultats.jsonl` (une ligne par enfant du même nom dans la fenêtre, avec le lien de l'image du klapper, ou une ligne `aucun`).
+4. Les klappers ne donnent en général ni père ni mère : chaque ligne est un **candidat homonyme** à confirmer sur le registre (folio ou date → registre
+   paroissial de la commune, voir `sources-commune`). Dans le tableau final, le lien est celui de la page du klapper (« page index qui les liste »).
+   Si la cible elle-même n'est pas dans le klapper (cas 594, 604 au test), le dire : klapper incomplet ou lieu de baptême différent.
+5. Rapport et réponse comme aux étapes 7-8 plus bas.
+
+## Méthode B : index nominatif FamilySearch par les parents (communes sans table, France, Pays-Bas…)
 
 Principe : une seule requête par couple de parents (père + mère, sans prénom d'enfant) dans l'index FamilySearch
 renvoie tous les baptêmes et naissances du couple. Tout le tri est fait par script (aucun modèle de langage) ;
@@ -65,3 +81,7 @@ récent dans `~/Téléchargements` (le plus récent `bveyckemans_*` est pris).
 
 ## Repères (test du 18/12/2026)
 21 cibles du XVIIIe siècle (Brabant, Hainaut, Flandre, Limbourg, Ardennes) : l'index FamilySearch ne retrouve la cible elle-même que dans 2 cas (Birgden, Vlezenbeek) ; les paroisses brabançonnes d'avant 1800 y sont rares. Un résultat vide est donc fréquent et ne prouve pas l'absence de fratrie. Une requête sans lieu rend des homonymes : le tri par les deux parents est indispensable.
+
+## Repères (klappers, test du 18/12/2026)
+5 cibles : Vlezenbeek (Mertens, 1774) 10 enfants Mertens 1764-1777 à départager par les registres ; Pepingen, Sint-Pieters-Leeuw, Oudenaken, Bassilly : aucun enfant du couple
+(les Heremans, Deboyer et Mertens de la fenêtre ont d'autres parents). Les klappers sans parents donnent beaucoup d'homonymes pour les noms courants.
