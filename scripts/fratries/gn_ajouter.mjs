@@ -48,15 +48,15 @@ for (const it of items) {
     await f(`input[name$="[sexline][sex]"][value="${it.sexe}"]`).check()
     await f('select[name*="alive_big"]').selectOption('number:1')
     await f('select[name*="event_type"]').selectOption('number:1')
-    await f('input[name*="pevent_date_conv_d"]').fill(String(it.dmy[0]))
-    await f('input[name*="pevent_date_conv_m"]').fill(String(it.dmy[1]))
+    if (it.dmy[0] != null) await f('input[name*="pevent_date_conv_d"]').fill(String(it.dmy[0]))
+    if (it.dmy[1] != null) await f('input[name*="pevent_date_conv_m"]').fill(String(it.dmy[1]))
     await f('input[name*="pevent_date_conv_y"]').fill(String(it.dmy[2]))
     await f('input[name*="[pevent_place]"]').fill(it.lieu)
     await f('input[name*="[pevent_src]"]').fill(it.src)
     await p.waitForTimeout(500)
     const m = await p.evaluate(() => { const el = document.querySelector('[ng-model^="person."]'); const sc = window.angular.element(el).scope(); const net = (v) => JSON.parse(JSON.stringify(v, (k, x) => (k.startsWith('$$') || k === '$root' || k === '$parent' ? undefined : x))); return net(sc.person) })
     const e0 = m.pevents?.[0]
-    const bon = m.lastname === it.nom && m.firstname === it.prenom && m.death_type === 1 && String(m.sex) === String(it.sexe) && e0?.pevent_type === 1 && e0.date?.dmy?.day === it.dmy[0] && e0.date.dmy.month === it.dmy[1] && e0.date.dmy.year === it.dmy[2] && e0.place === it.lieu && e0.src === it.src && m.pevents.slice(1).every(x => !x.date?.dmy?.year && !x.date?.dmy?.month && !x.date?.dmy?.day && !x.place && !x.src && !x.note && !(x.witnesses?.length))
+    const bon = m.lastname === it.nom && m.firstname === it.prenom && m.death_type === 1 && String(m.sex) === String(it.sexe) && e0?.pevent_type === 1 && e0.date?.dmy?.day === (it.dmy[0] ?? null) && e0.date.dmy.month === (it.dmy[1] ?? null) && e0.date.dmy.year === it.dmy[2] && e0.place === it.lieu && e0.src === it.src && m.pevents.slice(1).every(x => !x.date?.dmy?.year && !x.date?.dmy?.month && !x.date?.dmy?.day && !x.place && !x.src && !x.note && !(x.witnesses?.length))
     if (!bon) { note(it, 'arrêt', 'formulaire différent du prévu : ' + JSON.stringify({ nom: m.lastname === it.nom, pre: m.firstname === it.prenom, sex: String(m.sex) === String(it.sexe), type: e0?.pevent_type, d: e0?.date?.dmy, place: e0?.place === it.lieu, src: e0?.src === it.src, extra: JSON.stringify(m.pevents.slice(1)) })); continue }
     if (!valider) { note(it, 'essai', 'formulaire prêt'); continue }
     await Promise.all([p.waitForNavigation({ waitUntil: 'domcontentloaded', timeout: 45000 }).catch(() => null), modal.getByRole('button', { name: 'Valider', exact: true }).or(modal.locator('input[type=submit][value="Valider"]')).first().click()])
