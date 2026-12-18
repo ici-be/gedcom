@@ -86,3 +86,13 @@ récent dans `~/Téléchargements` (le plus récent `bveyckemans_*` est pris).
 5 cibles : Vlezenbeek (Mertens, 1774) 10 enfants Mertens 1764-1777 à départager par les registres ; Pepingen, Sint-Pieters-Leeuw, Oudenaken, Bassilly : aucun enfant du couple
 (les Heremans, Deboyer et Mertens de la fenêtre ont d'autres parents). Les klappers sans parents donnent beaucoup d'homonymes pour les noms courants.
 Séance Brabant du 18/12/2026 : 24 cibles, 19 klappers lus (50 à 80 000 tokens Sonnet chacun, 7 en parallèle au plus) ; `python3 -I tables_tableau.py D` compile le tableau. Klappers avec parents : Nethen (tables 1721-1796), Wambeek, Langdorp, Groot-Bijgaarden (klapper détaillé) ; sans parents : Sint-Pieters-Leeuw, Vlezenbeek, Oudenaken, Dilbeek, Sint-Martens-Lennik (le film contient aussi un klapper détaillé, images ~360-490). Pas de table au catalogue : Asse, Itterbeek, Ternat (le catalogue confond avec la Haute-Marne), Nivelles, Wavre, Villers-la-Ville, Kester. Une cible absente du klapper (594, 604, 1125, 1133, 1213) signale un klapper lacunaire ou un autre lieu de baptême.
+
+## Vérifier par les registres, puis poser sur Geneanet (séance du 18/12/2026)
+
+Les klappers sans parents (Vlezenbeek, Oudenaken, Dilbeek, Sint-Martens-Lennik, Sint-Pieters-Leeuw) donnent des homonymes à départager :
+1. `python3 -I verifier.py D COMMUNE SOSA[,SOSA…]` crée `D/<COMMUNE>/` : un événement de baptême par candidat à date exacte, avec les parents de la cible comme parents attendus, puis `localiser.py` et `lots.py` de `sources-commune` donnent les lots.
+2. Un sous-agent Sonnet par lot (`consigne_verif.md`, 6 à 7 en parallèle) lit l'acte Agatha et écrit `resultats_verif_K.jsonl` (`memes_parents` vrai, faux ou nul). Ne garder que `memes_parents: true` sans doute.
+3. `node gn_etat.mjs D 599,913,…` lit en ligne les fratries déjà présentes (l'arbre en ligne a de l'avance sur l'export : Sosa 1001 était déjà complet).
+4. Écrire `ajouts.json` (n, sosa, prenom, nom, sexe, dmy, lieu, src = lien de l'acte, oc de la cible), puis `node gn_ajouter.mjs D ajouts.json` (essai à blanc), puis `--valider [n,…]`. Statut posé : **Décédé(e)** (demande de Bruno), événement Baptême, source = lien de l'acte. Le script saute ceux déjà présents, gère le message « homonyme existant » (Nouvel Individu, Créer cet individu), relit la fiche et tient `gn_journal.jsonl`. `gn_statut.mjs` corrige le statut d'une fiche.
+5. Rapport (`rapport_verif.md`) : posés, non posés avec leurs liens, écartés.
+Résultat du test : 34 posés sur 7 Sosa (26 créés, 8 déjà là). Reste à poser, sans registre : 1084, 1242, 1243 (parents donnés par le klapper).
