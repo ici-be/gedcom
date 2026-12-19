@@ -1,0 +1,40 @@
+import { describe, expect, test } from 'vitest'
+import { lireArbre } from '../src/lib/gedcom/arbre'
+import { suivi } from '../src/lib/suivi'
+import { actesDe, indexerVoisins } from '../src/lib/actes-manquants'
+
+const FS = (n: string) => `https://www.familysearch.org/ark:/61903/3:1:${n}`
+const GED = `0 @I1@ INDI
+1 NAME Jean /Dupont/
+1 BAPM
+2 DATE 12 MAR 1742
+2 PLAC Malines, Anvers, Belgique
+1 FAMC @F1@
+0 @I2@ INDI
+1 NAME Pierre /Dupont/
+1 BAPM
+2 DATE 3 JAN 1740
+2 PLAC Malines, Anvers, Belgique
+2 SOUR ${FS('AAAA-111')}
+1 FAMC @F1@
+0 @I3@ INDI
+1 NAME Luc /Autre/
+1 BAPM
+2 DATE 1 JAN 1741
+2 PLAC Malines, Anvers, Belgique
+2 SOUR ${FS('BBBB-222')}
+0 @F1@ FAM
+1 CHIL @I1@
+1 CHIL @I2@
+`
+const a = lireArbre(GED)
+
+describe('actes manquants', () => {
+  test('un baptême sans source trouve ses voisins : frère d’abord, même commune ensuite', () => {
+    const jean = a.individus.get('@I1@')!
+    const acte = actesDe(a, jean, suivi(a, jean, 2026)).find((x) => x.type === 'naissance')!
+    expect(acte.etat).toBe('sans-source')
+    const v = indexerVoisins(a).voisins(acte)
+    expect(v.map((x) => [x.qui, x.palier, x.ecart])).toEqual([['Luc Autre', 1, -1], ['Pierre Dupont', 1, -2]])
+  })
+})

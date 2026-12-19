@@ -12,7 +12,9 @@ import { texteIntrouvable } from '../lib/introuvable'
 import { libelle, NOMS_ETATS, nombre } from '../lib/format'
 import { telecharger, versCsv } from '../lib/csv'
 import { ecrire, lire } from '../lib/stockage'
+import type { ComponentChildren } from 'preact'
 import { LiensMetiers } from './Metiers'
+import { ActesAChercher } from './ActesAChercher'
 import { Annees, CelluleFait, ChoixPerimetre, DateLieu, EffacerFiltres, EnTeteTri, MentionIntrouvable, Pagination, Pastille, Personne, Photo, Sources, normaliser, useImpression, lignesAffichees, AvisImpression } from './commun'
 
 type QuelFait = 'tous' | 'naissance' | 'mariage' | 'deces'
@@ -44,11 +46,13 @@ const PAR_PAGE = 100
  * enregistrés avant d'y aller (le tableau les relit en s'ouvrant)
  */
 export function preparerPersonnes(m: { genMax?: number; parents?: QuelsParents; etat?: QuelEtat }) {
+  ecrire('vue-personnes', 'personnes')
   ecrire('filtres', { ...FILTRES, ...SANS_FILTRE, genMax: m.genMax ? String(m.genMax) : '', parents: m.parents ?? 'tous', etat: m.etat ?? 'tout', tri: 'sosa', sens: 1 })
 }
 
 /** Le tableau tel qu'il s'ouvre par défaut : les personnes à compléter, par numéro Sosa */
 export function preparerAFaire() {
+  ecrire('vue-personnes', 'personnes')
   ecrire('filtres', FILTRES)
 }
 
@@ -61,7 +65,7 @@ interface Ligne {
   parents: { pere: EtatParent; mere: EtatParent }
 }
 
-function parentsCorrespondent(p: Ligne['parents'], voulu: QuelsParents): boolean {
+export function parentsCorrespondent(p: Ligne['parents'], voulu: QuelsParents): boolean {
   if (voulu === 'a-chercher') return p.pere === 'a-chercher' || p.mere === 'a-chercher'
   if (voulu === 'clos') return [p.pere, p.mere].some((e) => e === 'inconnu' || e === 'introuvable')
   return true
@@ -116,7 +120,22 @@ function cleTri(l: Ligne, tri: Tri): string | number {
   }
 }
 
+type Vue = 'personnes' | 'actes'
+
+/** Deux vues du même suivi : une ligne par personne, ou une ligne par acte à chercher */
 export function Individus({ d, perimetre, setPerimetre }: { d: Donnees; perimetre: Perimetre; setPerimetre: (p: Perimetre) => void }) {
+  const [vue, setVue] = useState<Vue>(() => (lire<Vue>('vue-personnes', 'personnes') === 'actes' ? 'actes' : 'personnes'))
+  const choisir = (v: Vue) => { setVue(v); ecrire('vue-personnes', v) }
+  const onglets = (
+    <div class="segments vues" role="tablist" aria-label="Vue">
+      <button type="button" role="tab" aria-selected={vue === 'personnes'} class={vue === 'personnes' ? 'actif' : ''} onClick={() => choisir('personnes')}>Personnes</button>
+      <button type="button" role="tab" aria-selected={vue === 'actes'} class={vue === 'actes' ? 'actif' : ''} onClick={() => choisir('actes')}>Actes</button>
+    </div>
+  )
+  return vue === 'actes' ? <ActesAChercher d={d} perimetre={perimetre} setPerimetre={setPerimetre} onglets={onglets} /> : <ListePersonnes d={d} perimetre={perimetre} setPerimetre={setPerimetre} onglets={onglets} />
+}
+
+function ListePersonnes({ d, perimetre, setPerimetre, onglets }: { d: Donnees; perimetre: Perimetre; setPerimetre: (p: Perimetre) => void; onglets: ComponentChildren }) {
   const [f, setF] = useState<Filtres>(() => ({ ...FILTRES, ...lire<Partial<Filtres>>('filtres', {}) }))
   const [page, setPage] = useState(0)
   const [ouvert, setOuvert] = useState<string | null>(null)
@@ -203,6 +222,7 @@ export function Individus({ d, perimetre, setPerimetre }: { d: Donnees; perimetr
         <h1>Personnes</h1>
         <p class="sous-titre">Naissance, mariage et décès : ce qui est sourcé, ce qui ne l'est pas, ce qui manque.</p>
       </header>
+      {onglets}
       {!d.adresse && <p class="astuce bandeau-info">Pour que les noms deviennent des liens vers les fiches en ligne, indiquez l'adresse de votre arbre dans les <a href="#/">réglages de l'accueil</a>.</p>}
 
       <div class="filtres">
