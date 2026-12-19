@@ -47,6 +47,12 @@ la liste des registres de la commune. Registres de B, M, S ou BMS (mêlés) dans
 « lacunes ». Les images sont souvent des doubles pages. Même méthode que pour Agatha : image estimée, lecture à 900 px en
 `full`, dichotomie par les dates, puis zoom (`pct:`) ; au plus ~15 images par événement.
 
+**Registre des Archives de la Meuse ou de la Nièvre** (champ `dgs` de la forme `meuse-ARK` ou `nievre-ARK`) : `node mnesys.mjs SITE extrait D ARK IMAGE LARGEUR REGION`
+(SITE = `meuse` ou `nievre`, ARK = texte après le tiret, IMAGE = rang dans le registre, 1 = première) affiche le chemin du JPEG puis le lien à citer
+(`https://archives.meuse.fr/ark:/52669/ARK/UUID`) : il va dans `src`. La liste des images est déjà chargée (`D/mn/ARK/liste.json`) ;
+`node mnesys.mjs SITE liste D ARK` charge un registre voisin, `node mnesys.mjs SITE registres D COMMUNE` la liste des registres. Registres d'avant 1793 mêlant
+baptêmes, mariages et sépultures dans l'ordre des dates ; certains registres (copies) se chevauchent. Estimation d'image peu fiable : dichotomie sur les dates.
+
 **Registre des Archives des Ardennes** (champ `dgs` de la forme `ad08-ID`) : `node ad08.mjs extrait D ID IMAGE LARGEUR REGION`
 (mêmes réglages qu'`ad18.mjs`) affiche le chemin du JPEG puis le lien de l'image (`https://archives.cd08.fr/ark:75583/…`) : c'est ce lien
 qui va dans `src`. Registres de la commune : `D/ad08_registres.json` ; les registres paroissiaux (EDEPOT/…/E n) mêlent baptêmes,
