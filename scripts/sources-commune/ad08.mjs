@@ -17,6 +17,23 @@ const { chromium } = require('playwright-core')
 const [cmd, D, ...r] = process.argv.slice(2)
 const nav = await chromium.connectOverCDP('http://127.0.0.1:9333')
 const ctx = nav.contexts()[0]
+// Appels réseau faits par un fetch DANS une page du site (autorisé par Bruno) : le client réseau de Playwright (ctx.request)
+// reçoit un 403 « Attack detected » du pare-feu du site, le fetch du navigateur passe.
+let pageSite
+async function get(u, headers = {}) {
+  if (!pageSite || pageSite.isClosed()) {
+    pageSite = ctx.pages().find(p => p.url().startsWith('https://archives.cd08.fr/'))
+    if (!pageSite) { pageSite = await ctx.newPage(); await pageSite.goto('https://archives.cd08.fr/', { waitUntil: 'domcontentloaded', timeout: 90000 }) }
+  }
+  const r = await pageSite.evaluate(async ([u, h]) => {
+    const x = await fetch(u, { headers: h, credentials: 'include' })
+    const b = new Uint8Array(await x.arrayBuffer()); let s = ''
+    for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode(...b.subarray(i, i + 32768))
+    return { status: x.status, b64: btoa(s) }
+  }, [u, headers])
+  const buf = Buffer.from(r.b64, 'base64')
+  return { ok: () => r.status >= 200 && r.status < 300, status: () => r.status, text: async () => buf.toString('utf8'), body: async () => buf }
+}
 const norm = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
 const pause = (ms) => new Promise(ok => setTimeout(ok, ms))
 const SITE = 'https://archives.cd08.fr'
@@ -37,7 +54,7 @@ async function franchir(u) {
 
 async function json(u, essai = 0) {
   if (!u.startsWith('http')) u = SITE + u
-  const x = await ctx.request.get(u, { headers: { accept: 'application/json' } })
+  const x = await get(u, { accept: 'application/json' })
   if (!x.ok()) throw new Error(`${u} : HTTP ${x.status()}`)
   const t = await x.text()
   if (t.trimStart().startsWith('<') && essai < 2) { await franchir(u); return json(u, essai + 1) }
@@ -68,7 +85,7 @@ async function liste(id) {
   const regs = existsSync(`${D}/ad08_registres.json`) ? JSON.parse(readFileSync(`${D}/ad08_registres.json`, 'utf8')) : []
   const titre = regs.find(x => String(x.id) === String(id))?.intitule ?? ''
   // la page du registre contient l'adresse de sa liste d'images (« visionneuse-infos/…/image/N »)
-  const h = await (await ctx.request.get(`${SITE}/archives-numerisees/sources-genealogiques/registres-paroissiaux-et-detat-civil?detail=${id}`)).text()
+  const h = await (await get(`${SITE}/archives-numerisees/sources-genealogiques/registres-paroissiaux-et-detat-civil?detail=${id}`)).text()
   const v = /\/_recherche-api\/visionneuse-infos\/[A-Za-z0-9_/]+\/image\/\d+/.exec(h)?.[0]
   const j = v ? await json(`${v}/0`) : null
   if (!j?.medias) throw new Error(`registre ${id} : liste des images introuvable`)
@@ -103,7 +120,7 @@ if (cmd === 'registres') {
   } while (res.length < total)
   // l'intitulé du résultat n'est que la cote : les dates et le nombre d'images sont sur la page du registre (« Dates 1689-1722 (213 images) »)
   for (const x of res) {
-    const h = await (await ctx.request.get(`${SITE}/archives-numerisees/sources-genealogiques/registres-paroissiaux-et-detat-civil?detail=${x.id}`)).text()
+    const h = await (await get(`${SITE}/archives-numerisees/sources-genealogiques/registres-paroissiaux-et-detat-civil?detail=${x.id}`)).text()
     const t = h.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ')
     const d = /Dates (.*?) \((\d+) images\)/.exec(t)
     x.dates = (d?.[1] ?? '').split(' Remarques')[0]
@@ -155,7 +172,7 @@ if (cmd === 'registres') {
   mkdirSync(`${D}/ad08`, { recursive: true })
   const sortie = `${D}/ad08/${id}_${im}_${largeur}_${region.replace(/[^0-9a-z]+/gi, '-')}.jpg`
   if (!existsSync(sortie)) {
-    const x = await ctx.request.get(`${SITE}${f.iiif[k]}/${region}/${largeur},/0/default.jpg`)
+    const x = await get(`${SITE}${f.iiif[k]}/${region}/${largeur},/0/default.jpg`)
     if (!x.ok()) throw new Error(`image ${im} : HTTP ${x.status()}`)
     writeFileSync(sortie, await x.body())
     await pause(700)
