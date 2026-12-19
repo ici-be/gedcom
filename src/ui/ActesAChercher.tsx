@@ -66,7 +66,7 @@ const signe = (n: number) => (n > 0 ? '+' + n : n < 0 ? '−' + Math.abs(n) : '0
 
 /** « Baptême de Pierre Dupont, 1740 (−2 ans) » */
 function texteVoisin(v: Voisin): string {
-  const ecart = v.ecart === undefined ? '' : ` (${signe(v.ecart)} an${Math.abs(v.ecart) > 1 ? 's' : ''})`
+  const ecart = !v.ecart ? '' : ` (${signe(v.ecart)} an${Math.abs(v.ecart) > 1 ? 's' : ''})`
   return `${NOMS_TYPES[v.type]} ${v.qui}${v.annee === undefined ? '' : ', ' + v.annee}${ecart}`
 }
 
