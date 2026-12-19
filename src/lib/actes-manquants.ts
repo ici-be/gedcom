@@ -33,6 +33,8 @@ export interface Voisin {
   url: string
   /** familysearch, agatha ou autre */
   site: string
+  /** Nom du site pour l'affichage : FamilySearch, Agatha, ou l'adresse du site (archivesdepartementales.lenord.fr…) */
+  nomSite: string
   type: TypeActe
   annee?: number
   commune?: string
@@ -51,7 +53,19 @@ export const ECART_MAX = 5
 const MAX_VOISINS = 5
 
 export function normaliserCommune(lieu: string): string {
-  return decouperLieu(lieu).nom.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim()
+  // « Obrechies (Nord) » et « Obrechies » sont la même commune
+  return decouperLieu(lieu).nom.replace(/\s*\(.*?\)\s*/g, ' ').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim()
+}
+
+/** Pages d'arbres ou d'encyclopédie : ce ne sont pas des actes */
+const HOTES_IGNORES = /(^|\.)(geneanet\.org|wikipedia\.org|wikidata\.org|wikimedia\.org)$/
+
+function hoteDuLien(lien: string): string | undefined {
+  try { return new URL(lien).hostname.replace(/^www\./, '') } catch { return undefined }
+}
+
+function nomDuSite(site: string, hote: string): string {
+  return site === 'familysearch' ? 'FamilySearch' : site === 'agatha' ? 'Agatha' : hote
 }
 
 const nom = (ind?: Individu) => (ind ? `${ind.prenom.split(/\s+/)[0] ?? ''} ${ind.nom}`.trim() || '?' : '?')
@@ -95,11 +109,14 @@ export function indexerVoisins(arbre: Arbre): IndexVoisins {
     if (!type) return
     const vus = new Set<string>()
     for (const lien of e.sources.flatMap(liensDuTexte)) {
-      const id = identifiantImage(lien)
-      if (!id || vus.has(id)) continue
+      const hote = hoteDuLien(lien)
+      if (!hote || HOTES_IGNORES.test(hote)) continue
+      // une image de registre FamilySearch ou Agatha, ou n'importe quel autre lien d'archives (AD Nord, AD Ardennes…)
+      const id = identifiantImage(lien) ?? 'lien:' + lien
+      if (vus.has(id)) continue
       vus.add(id)
       const commune = e.lieu ? normaliserCommune(e.lieu) : undefined
-      const x: EvenementSource = { voisin: { id, url: lien, site: siteDuLien(lien), type, annee: annee(e.date), commune, lieu: e.lieu ? decouperLieu(e.lieu).nom : undefined, qui }, personnes }
+      const x: EvenementSource = { voisin: { id, url: lien, site: siteDuLien(lien), nomSite: nomDuSite(siteDuLien(lien), hote), type, annee: annee(e.date), commune, lieu: e.lieu ? decouperLieu(e.lieu).nom : undefined, qui }, personnes }
       if (commune) { const l = parCommune.get(commune); if (l) l.push(x); else parCommune.set(commune, [x]) }
     }
   }

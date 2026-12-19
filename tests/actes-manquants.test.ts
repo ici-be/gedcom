@@ -32,6 +32,17 @@ const GED = `0 @I1@ INDI
 2 DATE 1745
 2 PLAC Givry, Hainaut, Belgique
 2 SOUR ${FS('CCCC-333')}
+0 @I6@ INDI
+1 NAME Marie /Nord/
+1 BAPM
+2 DATE 1743
+2 PLAC Obrechies, Nord, France
+2 SOUR https://archivesdepartementales.lenord.fr/ark:/33518/abc
+0 @I7@ INDI
+1 NAME Paul /Nord/
+1 BAPM
+2 DATE 1745
+2 PLAC Obrechies (Nord)
 0 @I5@ INDI
 1 NAME Loin /Tain/
 1 BAPM
@@ -49,5 +60,11 @@ describe('actes manquants', () => {
     const v = indexerVoisins(a).voisins(acte)
     // ni Anne Fisseau (autre commune), ni Loin Tain (8 ans d'écart)
     expect(v.map((x) => [x.qui, x.ecart])).toEqual([['Luc Autre', -1], ['Pierre Dupont', -2]])
+  })
+
+  test('les liens d’autres archives (AD Nord) comptent aussi', () => {
+    const paul = a.individus.get('@I7@')!
+    const acte = actesDe(a, paul, suivi(a, paul, 2026)).find((x) => x.type === 'naissance')!
+    expect(indexerVoisins(a).voisins(acte).map((x) => [x.qui, x.nomSite])).toEqual([['Marie Nord', 'archivesdepartementales.lenord.fr']])
   })
 })

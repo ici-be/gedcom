@@ -74,7 +74,7 @@ function LienVoisin({ v }: { v: Voisin }) {
   return (
     <span class="voisin">
       <a href={v.url} target="_blank" rel="noopener noreferrer" title="Ouvrir l’image du registre">{texteVoisin(v)}</a>
-      <span class="site-voisin">{SITES[v.site]}</span>
+      <span class="site-voisin">{v.nomSite}</span>
     </span>
   )
 }
@@ -189,7 +189,7 @@ export function ActesAChercher({ d, perimetre, setPerimetre, onglets }: { d: Don
       return [
         l.anc ? (l.fratrie ? 'fratrie de ' : '') + l.anc.sosa : '', l.anc?.generation ?? '', a.evenement ? libelle(a.evenement) : NOMS_TYPES[a.type], nomsActe(a), NOMS_ETATS[a.etat],
         a.evenement?.date?.texte ?? '', a.evenement?.lieu ?? '', a.estimee && a.annee !== undefined ? a.annee : '',
-        v[0] ? texteVoisin(v[0]) : '', v[0]?.url ?? '', v[0] ? SITES[v[0].site] : '', v.slice(1).map((x) => texteVoisin(x) + ' ' + x.url).join(' | '),
+        v[0] ? texteVoisin(v[0]) : '', v[0]?.url ?? '', v[0]?.nomSite ?? '', v.slice(1).map((x) => texteVoisin(x) + ' ' + x.url).join(' | '),
       ]
     })
     telecharger('actes-a-chercher.csv', versCsv([entetes, ...rangs]))
