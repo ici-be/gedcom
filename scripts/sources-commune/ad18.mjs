@@ -25,6 +25,24 @@ const FILTRE_COMMUNE = 'arko_default_61011b4c3eacb'
 const arkPropre = (a) => SITE + a.replace(/\.fiche=.*$/, '').replace('/ark:/', '/ark:')
 const idArk = (a) => /ark:\/?41383\/(?:s[0-9a-f]+\/)?([0-9a-f]+)/.exec(a)?.[1]
 
+// Appels réseau faits par un fetch DANS une page du site (autorisé par Bruno, comme pour ad08.mjs) : le client réseau de
+// Playwright (ctx.request) reçoit un 403 du pare-feu du site, le fetch du navigateur passe.
+let pageSite
+async function get(u, headers = {}) {
+  if (!pageSite || pageSite.isClosed()) {
+    pageSite = ctx.pages().find(p => p.url().startsWith('https://www.archives18.fr/'))
+    if (!pageSite) { pageSite = await ctx.newPage(); await pageSite.goto('https://www.archives18.fr/', { waitUntil: 'domcontentloaded', timeout: 90000 }) }
+  }
+  const r = await pageSite.evaluate(async ([u, h]) => {
+    const x = await fetch(u, { headers: h, credentials: 'include' })
+    const b = new Uint8Array(await x.arrayBuffer()); let s = ''
+    for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode(...b.subarray(i, i + 32768))
+    return { status: x.status, b64: btoa(s) }
+  }, [u, headers])
+  const buf = Buffer.from(r.b64, 'base64')
+  return { ok: () => r.status >= 200 && r.status < 300, status: () => r.status, text: async () => buf.toString('utf8'), body: async () => buf }
+}
+
 // page de contrôle (Chrome tout juste lancé, cookies échus) : une page du site ouverte dans le navigateur la franchit
 // (elle renvoie par script vers la même adresse : c'est l'adresse demandée qu'il faut ouvrir)
 async function franchir(u) {
@@ -36,7 +54,7 @@ async function franchir(u) {
 
 async function json(u, essai = 0) {
   if (!u.startsWith('http')) u = SITE + u
-  const x = await ctx.request.get(u, { headers: { accept: 'application/json' } })
+  const x = await get(u, { accept: 'application/json' })
   if (!x.ok()) throw new Error(`${u} : HTTP ${x.status()}`)
   const t = await x.text()
   if (t.trimStart().startsWith('<') && essai < 2) { await franchir(u); return json(u, essai + 1) }
@@ -67,7 +85,7 @@ async function liste(id) {
   const regs = existsSync(`${D}/ad18_registres.json`) ? JSON.parse(readFileSync(`${D}/ad18_registres.json`, 'utf8')) : []
   const titre = regs.find(x => String(x.id) === String(id))?.intitule ?? ''
   // la page du registre contient l'adresse de sa liste d'images (« visionneuse-infos/…/image/N »)
-  const h = await (await ctx.request.get(`${SITE}/archives-numerisees/registres-paroissiaux-et-etat-civil?detail=${id}`)).text()
+  const h = await (await get(`${SITE}/archives-numerisees/registres-paroissiaux-et-etat-civil?detail=${id}`)).text()
   const v = /\/_recherche-api\/visionneuse-infos\/[A-Za-z0-9_/]+\/image\/\d+/.exec(h)?.[0]
   const j = v ? await json(`${v}/0`) : null
   if (!j?.medias) throw new Error(`registre ${id} : liste des images introuvable`)
@@ -132,7 +150,7 @@ if (cmd === 'registres') {
   mkdirSync(`${D}/ad18`, { recursive: true })
   const sortie = `${D}/ad18/${id}_${im}_${largeur}_${region.replace(/[^0-9a-z]+/gi, '-')}.jpg`
   if (!existsSync(sortie)) {
-    const x = await ctx.request.get(`${SITE}${f.iiif[k]}/${region}/${largeur},/0/default.jpg`)
+    const x = await get(`${SITE}${f.iiif[k]}/${region}/${largeur},/0/default.jpg`)
     if (!x.ok()) throw new Error(`image ${im} : HTTP ${x.status()}`)
     writeFileSync(sortie, await x.body())
     await pause(700)
