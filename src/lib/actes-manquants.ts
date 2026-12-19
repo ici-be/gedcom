@@ -1,4 +1,4 @@
-// Les actes à chercher, un par fait (naissance, mariage, décès), et pour chacun les actes déjà sourcés qui en sont proches :
+// Les actes à chercher, un par fait (naissance, mariage, décès), et pour chacun les actes du même type déjà sourcés dans la même commune, à quelques années près :
 // un registre ouvert à la bonne page, d'où feuilleter jusqu'à l'acte manquant.
 
 import type { Arbre, Evenement, Individu } from './gedcom/arbre'
@@ -27,9 +27,6 @@ export interface ActeManquant {
   commune?: string
 }
 
-/** Pourquoi cet acte est proche : même commune et même type, même commune, ou famille */
-export type Palier = 1 | 2 | 3
-
 export interface Voisin {
   /** Identifiant de l'image (identifiantImage) */
   id: string
@@ -43,17 +40,14 @@ export interface Voisin {
   lieu?: string
   /** Écart d'années avec l'acte cherché (négatif : plus ancien) */
   ecart?: number
-  palier: Palier
-  /** L'acte concerne la famille proche (parent, conjoint, enfant, frère ou sœur) */
-  famille: boolean
   /** « Jean Dupont » ou « Jean Dupont × Marie Lambert » */
   qui: string
 }
 
 const TYPES_EVENEMENT: Record<string, TypeActe> = { BIRT: 'naissance', BAPM: 'naissance', CHR: 'naissance', DEAT: 'deces', BURI: 'deces', CREM: 'deces', MARR: 'mariage', MARB: 'mariage', MARC: 'mariage', MARL: 'mariage' }
 
-/** Écart maximal d'années pour deux actes de la même commune */
-export const ECART_MAX = 10
+/** Écart maximal d'années entre l'acte cherché et un acte voisin */
+export const ECART_MAX = 5
 const MAX_VOISINS = 5
 
 export function normaliserCommune(lieu: string): string {
@@ -84,19 +78,18 @@ export function actesDe(arbre: Arbre, ind: Individu, s: Suivi): ActeManquant[] {
 }
 
 interface EvenementSource {
-  voisin: Omit<Voisin, 'ecart' | 'palier' | 'famille'>
+  voisin: Omit<Voisin, 'ecart'>
   personnes: string[]
 }
 
 export interface IndexVoisins {
-  /** Les voisins de l'acte, du plus proche au plus lointain (5 au plus) */
+  /** Les autres actes sourcés du même type dans la même commune, à moins de ECART_MAX ans, du plus proche au plus lointain */
   voisins: (a: ActeManquant) => Voisin[]
 }
 
 /** Les actes sourcés par une image de registre, rangés par commune et par personne */
 export function indexerVoisins(arbre: Arbre): IndexVoisins {
   const parCommune = new Map<string, EvenementSource[]>()
-  const parPersonne = new Map<string, EvenementSource[]>()
   const ajouter = (e: Evenement, personnes: string[], qui: string) => {
     const type = TYPES_EVENEMENT[e.tag]
     if (!type) return
@@ -108,7 +101,6 @@ export function indexerVoisins(arbre: Arbre): IndexVoisins {
       const commune = e.lieu ? normaliserCommune(e.lieu) : undefined
       const x: EvenementSource = { voisin: { id, url: lien, site: siteDuLien(lien), type, annee: annee(e.date), commune, lieu: e.lieu ? decouperLieu(e.lieu).nom : undefined, qui }, personnes }
       if (commune) { const l = parCommune.get(commune); if (l) l.push(x); else parCommune.set(commune, [x]) }
-      for (const p of personnes) { const l = parPersonne.get(p); if (l) l.push(x); else parPersonne.set(p, [x]) }
     }
   }
   for (const ind of arbre.individus.values()) for (const e of ind.evenements) ajouter(e, [ind.id], nom(ind))
@@ -118,49 +110,20 @@ export function indexerVoisins(arbre: Arbre): IndexVoisins {
     for (const e of fam.evenements) ajouter(e, conjoints, qui)
   }
 
-  /** La personne, ses parents, ses conjoints, ses enfants, ses frères et sœurs */
-  const proches = (id: string): Set<string> => {
-    const r = new Set([id])
-    const ind = arbre.individus.get(id)
-    if (!ind) return r
-    for (const f of ind.famc) {
-      const fam = arbre.familles.get(f)
-      if (!fam) continue
-      for (const x of [fam.mari, fam.femme, ...fam.enfants]) if (x) r.add(x)
-    }
-    for (const f of ind.fams) {
-      const fam = arbre.familles.get(f)
-      if (!fam) continue
-      for (const x of [fam.mari, fam.femme, ...fam.enfants]) if (x) r.add(x)
-    }
-    return r
-  }
-
   return {
     voisins(a) {
+      if (!a.commune || a.annee === undefined) return []
       const meilleurs = new Map<string, Voisin>()
-      const famille = new Set(a.personnes.flatMap((p) => [...proches(p)]))
-      const proposer = (x: EvenementSource, palier: Palier) => {
-        const ecart = a.annee !== undefined && x.voisin.annee !== undefined ? x.voisin.annee - a.annee : undefined
-        const v: Voisin = { ...x.voisin, ecart, palier, famille: x.personnes.some((p) => famille.has(p)) }
+      for (const x of parCommune.get(a.commune) ?? []) {
+        // le même type d'acte, dans la même commune, à moins de ECART_MAX ans
+        if (x.voisin.type !== a.type || x.voisin.annee === undefined || Math.abs(x.voisin.annee - a.annee) > ECART_MAX) continue
+        // l'acte lui-même (une image déjà citée pour ces personnes) n'est pas un voisin
+        if (a.personnes.every((p) => x.personnes.includes(p))) continue
+        const v: Voisin = { ...x.voisin, ecart: x.voisin.annee - a.annee }
         const avant = meilleurs.get(v.id)
-        if (!avant || comparer(v, avant) < 0) meilleurs.set(v.id, v)
+        if (!avant || Math.abs(v.ecart!) < Math.abs(avant.ecart!)) meilleurs.set(v.id, v)
       }
-      const comparer = (x: Voisin, y: Voisin) =>
-        x.palier - y.palier || Math.abs(x.ecart ?? 999) - Math.abs(y.ecart ?? 999) || (x.annee ?? 0) - (y.annee ?? 0)
-
-      if (a.commune && a.annee !== undefined) {
-        for (const x of parCommune.get(a.commune) ?? []) {
-          if (x.voisin.annee === undefined || Math.abs(x.voisin.annee - a.annee) > ECART_MAX) continue
-          proposer(x, x.voisin.type === a.type ? 1 : 2)
-        }
-      }
-      for (const p of famille) for (const x of parPersonne.get(p) ?? []) proposer(x, 3)
-      // un acte déjà sourcé du même fait ne compte pas (il serait déjà là) : on écarte l'acte lui-même
-      return [...meilleurs.values()]
-        .filter((v) => !(v.type === a.type && a.personnes.every((p) => parPersonne.get(p)?.some((x) => x.voisin.id === v.id))))
-        .sort(comparer)
-        .slice(0, MAX_VOISINS)
+      return [...meilleurs.values()].sort((x, y) => Math.abs(x.ecart!) - Math.abs(y.ecart!) || x.annee! - y.annee!).slice(0, MAX_VOISINS)
     },
   }
 }

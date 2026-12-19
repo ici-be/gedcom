@@ -26,15 +26,28 @@ const GED = `0 @I1@ INDI
 0 @F1@ FAM
 1 CHIL @I1@
 1 CHIL @I2@
+0 @I4@ INDI
+1 NAME Anne /Fisseau/
+1 BAPM
+2 DATE 1745
+2 PLAC Givry, Hainaut, Belgique
+2 SOUR ${FS('CCCC-333')}
+0 @I5@ INDI
+1 NAME Loin /Tain/
+1 BAPM
+2 DATE 1750
+2 PLAC Malines, Anvers, Belgique
+2 SOUR ${FS('DDDD-444')}
 `
 const a = lireArbre(GED)
 
 describe('actes manquants', () => {
-  test('un baptême sans source trouve ses voisins : frère d’abord, même commune ensuite', () => {
+  test('un baptême sans source trouve les baptêmes sourcés de la même commune, à moins de 5 ans', () => {
     const jean = a.individus.get('@I1@')!
     const acte = actesDe(a, jean, suivi(a, jean, 2026)).find((x) => x.type === 'naissance')!
     expect(acte.etat).toBe('sans-source')
     const v = indexerVoisins(a).voisins(acte)
-    expect(v.map((x) => [x.qui, x.palier, x.ecart])).toEqual([['Luc Autre', 1, -1], ['Pierre Dupont', 1, -2]])
+    // ni Anne Fisseau (autre commune), ni Loin Tain (8 ans d'écart)
+    expect(v.map((x) => [x.qui, x.ecart])).toEqual([['Luc Autre', -1], ['Pierre Dupont', -2]])
   })
 })

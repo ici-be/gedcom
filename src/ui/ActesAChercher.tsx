@@ -70,16 +70,11 @@ function texteVoisin(v: Voisin): string {
   return `${NOMS_TYPES[v.type]} ${v.qui}${v.annee === undefined ? '' : ', ' + v.annee}${ecart}`
 }
 
-function raison(v: Voisin): string {
-  return [v.palier < 3 ? (v.palier === 1 ? 'même commune, même type d’acte' : 'même commune') : '', v.famille ? 'famille' : ''].filter(Boolean).join(' · ') || 'famille'
-}
-
 function LienVoisin({ v }: { v: Voisin }) {
   return (
     <span class="voisin">
-      <a href={v.url} target="_blank" rel="noopener noreferrer" title={raison(v) + ' · ouvrir l’image du registre'}>{texteVoisin(v)}</a>
+      <a href={v.url} target="_blank" rel="noopener noreferrer" title="Ouvrir l’image du registre">{texteVoisin(v)}</a>
       <span class="site-voisin">{SITES[v.site]}</span>
-      {v.palier === 3 && v.lieu && <span class="site-voisin">{v.lieu}</span>}
     </span>
   )
 }
@@ -157,7 +152,7 @@ export function ActesAChercher({ d, perimetre, setPerimetre, onglets }: { d: Don
       return true
     })
     const parSosa = (a: Ligne, b: Ligne) => (a.anc && b.anc ? comparerSosa(a.anc.sosa, b.anc.sosa) || Number(a.fratrie) - Number(b.fratrie) : a.anc ? -1 : b.anc ? 1 : 0)
-    const distance = (l: Ligne) => { const v = voisinsDe(l.acte)[0]; return v ? v.palier * 1000 + Math.abs(v.ecart ?? 999) : Infinity }
+    const distance = (l: Ligne) => { const v = voisinsDe(l.acte)[0]; return v ? Math.abs(v.ecart ?? 999) : Infinity }
     // l'acte proche n'est cherché que pour ce qui reste après les autres filtres
     const gardes = f.proche || f.site ? r.filter((l) => { const v = voisinsDe(l.acte); return v.length > 0 && (!f.site || v.some((x) => x.site === f.site)) }) : r
     const cle = (l: Ligne): string | number => {
@@ -207,7 +202,7 @@ export function ActesAChercher({ d, perimetre, setPerimetre, onglets }: { d: Don
     <section class="ecran">
       <header class="titre-ecran">
         <h1>Personnes</h1>
-        <p class="sous-titre">Les actes à chercher, avec le registre d'un acte voisin déjà sourcé pour les retrouver.</p>
+        <p class="sous-titre">Les actes à chercher, avec un acte du même type déjà sourcé dans la même commune, à moins de 5 ans, pour retrouver le registre.</p>
       </header>
       {onglets}
 
@@ -262,7 +257,7 @@ export function ActesAChercher({ d, perimetre, setPerimetre, onglets }: { d: Don
             <option value="clos">Inconnus ou introuvables</option>
           </select>
         </label>
-        <label title="Un acte sourcé, avec image de registre, dans la même commune à moins de 10 ans, ou dans la famille">
+        <label title="Un autre acte du même type, sourcé par une image de registre, dans la même commune à moins de 5 ans">
           <span>Acte proche</span>
           <select value={f.proche ? 'oui' : ''} onChange={(e) => changer({ proche: e.currentTarget.value === 'oui' })}>
             <option value="">Peu importe</option>
