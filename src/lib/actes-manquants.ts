@@ -39,6 +39,8 @@ export interface Voisin {
   type: TypeActe
   annee?: number
   commune?: string
+  /** Nom de la commune tel qu'écrit dans l'arbre */
+  lieu?: string
   /** Écart d'années avec l'acte cherché (négatif : plus ancien) */
   ecart?: number
   palier: Palier
@@ -104,7 +106,7 @@ export function indexerVoisins(arbre: Arbre): IndexVoisins {
       if (!id || vus.has(id)) continue
       vus.add(id)
       const commune = e.lieu ? normaliserCommune(e.lieu) : undefined
-      const x: EvenementSource = { voisin: { id, url: lien, site: siteDuLien(lien), type, annee: annee(e.date), commune, qui }, personnes }
+      const x: EvenementSource = { voisin: { id, url: lien, site: siteDuLien(lien), type, annee: annee(e.date), commune, lieu: e.lieu ? decouperLieu(e.lieu).nom : undefined, qui }, personnes }
       if (commune) { const l = parCommune.get(commune); if (l) l.push(x); else parCommune.set(commune, [x]) }
       for (const p of personnes) { const l = parPersonne.get(p); if (l) l.push(x); else parPersonne.set(p, [x]) }
     }

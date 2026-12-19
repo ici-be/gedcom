@@ -79,7 +79,7 @@ function LienVoisin({ v }: { v: Voisin }) {
     <span class="voisin">
       <a href={v.url} target="_blank" rel="noopener noreferrer" title={raison(v) + ' · ouvrir l’image du registre'}>{texteVoisin(v)}</a>
       <span class="site-voisin">{SITES[v.site]}</span>
-      {v.palier === 3 && v.commune && <span class="site-voisin">{v.commune}</span>}
+      {v.palier === 3 && v.lieu && <span class="site-voisin">{v.lieu}</span>}
     </span>
   )
 }
