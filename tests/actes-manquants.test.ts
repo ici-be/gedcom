@@ -43,6 +43,11 @@ const GED = `0 @I1@ INDI
 1 BAPM
 2 DATE 1745
 2 PLAC Obrechies (Nord)
+0 @I8@ INDI
+1 NAME Vague /Date/
+1 BAPM
+2 DATE AFT 1741
+2 PLAC Malines, Anvers, Belgique
 0 @I5@ INDI
 1 NAME Loin /Tain/
 1 BAPM
@@ -66,5 +71,12 @@ describe('actes manquants', () => {
     const paul = a.individus.get('@I7@')!
     const acte = actesDe(a, paul, suivi(a, paul, 2026)).find((x) => x.type === 'naissance')!
     expect(indexerVoisins(a).voisins(acte).map((x) => [x.qui, x.nomSite])).toEqual([['Marie Nord', 'archivesdepartementales.lenord.fr']])
+  })
+
+  test('une date « après » est trop vague : pas d’acte proche', () => {
+    const vague = a.individus.get('@I8@')!
+    const acte = actesDe(a, vague, suivi(a, vague, 2026)).find((x) => x.type === 'naissance')!
+    expect(acte.imprecise).toBe(true)
+    expect(indexerVoisins(a).voisins(acte)).toEqual([])
   })
 })

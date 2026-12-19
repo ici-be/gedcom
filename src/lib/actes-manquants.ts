@@ -23,6 +23,8 @@ export interface ActeManquant {
   annee?: number
   /** Année estimée (pas de date dans l'arbre) */
   estimee: boolean
+  /** Date ouverte (« après 1720 », « avant 1750 ») : trop vague pour proposer un acte proche */
+  imprecise: boolean
   /** Commune de l'acte, si l'arbre la donne */
   commune?: string
 }
@@ -79,6 +81,7 @@ export function actesDe(arbre: Arbre, ind: Individu, s: Suivi): ActeManquant[] {
     r.push({
       cle, type, etat, personnes, famille, evenement,
       annee: an ?? estimee(), estimee: an === undefined,
+      imprecise: evenement?.date?.qualif === 'après' || evenement?.date?.qualif === 'avant',
       commune: evenement?.lieu ? normaliserCommune(evenement.lieu) : undefined,
     })
   }
@@ -129,7 +132,7 @@ export function indexerVoisins(arbre: Arbre): IndexVoisins {
 
   return {
     voisins(a) {
-      if (!a.commune || a.annee === undefined) return []
+      if (!a.commune || a.annee === undefined || a.imprecise) return []
       const meilleurs = new Map<string, Voisin>()
       for (const x of parCommune.get(a.commune) ?? []) {
         // le même type d'acte, dans la même commune, à moins de ECART_MAX ans
