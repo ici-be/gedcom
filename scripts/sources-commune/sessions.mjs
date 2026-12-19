@@ -50,7 +50,7 @@ const SITES = {
     connecte: () => !!document.querySelector('a[href*="/auth/logout"]'),
     connexion: 'https://www.familysearch.org/fr/global',
     // l'adresse de connexion directe renvoie à l'accueil : passer par le bouton « Ouvrir une session »
-    avant: async (p) => { await Promise.all([p.waitForNavigation({ timeout: 30000 }).catch(() => null), p.locator('#signInLink').click()]); await p.waitForTimeout(2500) },
+    avant: async (p) => { await Promise.all([p.waitForNavigation({ timeout: 30000 }).catch(() => null), p.locator('a[href*="/auth/familysearch/login"]:visible').first().click()]); await p.waitForTimeout(2500) },
   },
 }
 
